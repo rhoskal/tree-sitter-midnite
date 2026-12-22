@@ -33,8 +33,19 @@ check-generated:
     tree-sitter generate --abi 15 --output "$tmp"
     diff -qr src "$tmp"
 
+# Exercise folding in headless Neovim with an isolated runtime
+test-folds:
+    #!/usr/bin/env sh
+    set -eu
+    runtime=$(mktemp -d)
+    trap 'rm -rf "$runtime"' EXIT
+    mkdir -p "$runtime/queries/midnite"
+    tree-sitter build -o "$runtime/parser/midnite.so"
+    cp queries/folds.scm "$runtime/queries/midnite/"
+    nvim --clean --headless -n -i NONE -l test/neovim/folds.lua "$runtime"
+
 # Standalone checks; no compiler checkout needed
-check: check-js check-generated test
+check: check-js check-generated test test-folds
     tree-sitter parse --quiet test/highlight/*.nite test/tags/*.nite
     tree-sitter highlight --check test/highlight/*.nite > /dev/null
 

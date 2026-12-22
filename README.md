@@ -5,11 +5,12 @@ A standalone Tree-sitter grammar for [Midnite](https://github.com/rhoskal/midnit
 `tree_sitter_midnite` (ABI 15). Consumers need `src/parser.c` and the headers
 under `src/`, not Node, the Midnite compiler, or an external scanner.
 [Highlighting](queries/highlights.scm) and [code navigation](queries/tags.scm)
-queries are reusable independently of any editor.
+queries are reusable independently of any editor. [Folding](queries/folds.scm)
+uses Neovim's `@fold` capture.
 
 ## Develop
 
-Run `nix develop` here for the pinned CLI, Node, pnpm, C toolchain and `just`.
+Run `nix develop` for the pinned CLI, Node, pnpm, C toolchain, Neovim and `just`.
 For direnv, copy `.envrc.example` to `.envrc` if absent and run `direnv allow`
 instead. Install the development dependencies once so your editor can resolve
 `tree-sitter-cli/dsl` for `// @ts-check` in `grammar.js`.
@@ -19,7 +20,8 @@ pnpm install --frozen-lockfile
 just fmt               # format JavaScript with oxfmt
 just generate          # after editing grammar.js
 just build             # regenerate and compile a native parser
-just check             # formatting, types, generated files, corpus, highlights and tags
+just check             # formatting, types, generated files, corpus and all queries
+just test-folds        # only the headless Neovim fold tests
 just fuzz              # incremental edits and undo
 just parse --cst test/highlight/values.nite
 just highlight test/highlight/names.nite
@@ -44,6 +46,34 @@ and constraints (interfaces). Adjacent `##` comments supply documentation.
 Qualified calls index the final name, not the module prefix. These are syntactic
 references, not name resolution: for example, passing `ready?` as a value is a
 function reference, but an ordinary variable is ambiguous.
+
+## Neovim folding
+
+`match` and `handle` fold through their own `end`, leaving a following pipeline
+visible. Multiline branches fold independently. A `let` fold stops at `in`, not
+at the end of the result expression. No language server is needed.
+
+Use Neovim with Tree-sitter ABI 15 support. To install into the default Neovim
+config directory on Linux or macOS, run from this checkout:
+
+```sh
+runtime="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+tree-sitter build -o "$runtime/parser/midnite.so"
+mkdir -p "$runtime/queries/midnite"
+cp queries/folds.scm "$runtime/queries/midnite/"
+```
+
+Map `.nite` files in `init.lua` with
+`vim.filetype.add({ extension = { nite = 'midnite' } })`.
+In `after/ftplugin/midnite.lua` set:
+
+```lua
+vim.opt_local.foldmethod = 'expr'
+vim.opt_local.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+```
+
+Use `zc` and `zo` to close and open folds. `just test-folds` exercises both
+commands on `test/neovim/` using a temporary runtime, without your Neovim config.
 
 ## Check against Midnite
 

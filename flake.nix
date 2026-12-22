@@ -28,6 +28,7 @@
           default = pkgs.mkShell {
             packages = with pkgs; [
               just
+              neovim-unwrapped
               nixd
               nixfmt
               nodejs_26
