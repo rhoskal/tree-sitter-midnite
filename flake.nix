@@ -30,9 +30,14 @@
               just
               nixd
               nixfmt
-              nodejs
+              nodejs_26
+              (pnpm_12.override { nodejs-slim = nodejs_26; })
               tree-sitter
             ];
+
+            shellHook = ''
+              export PNPM_HOME="$PWD/.nix-pnpm"
+            '';
           };
         }
       );

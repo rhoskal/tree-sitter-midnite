@@ -6,6 +6,9 @@
 .direnv
 .nix-*
 
+# JavaScript development dependencies
+/node_modules/
+
 # Local Tree-sitter builds and parser debug output
 /midnite.dylib
 /midnite.so

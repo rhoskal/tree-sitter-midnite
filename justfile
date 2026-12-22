@@ -3,6 +3,15 @@ set positional-arguments
 help:
     @just --list
 
+# Format the JavaScript sources, not Tree-sitter's generated files
+fmt:
+    pnpm run fmt
+
+# Check formatting and the Tree-sitter DSL types
+check-js:
+    pnpm run fmt:check
+    pnpm run typecheck
+
 # Regenerate src/ (include it with grammar changes)
 generate:
     tree-sitter generate --abi 15
@@ -25,7 +34,7 @@ check-generated:
     diff -qr src "$tmp"
 
 # Standalone checks; no compiler checkout needed
-check: check-generated test
+check: check-js check-generated test
     tree-sitter parse --quiet test/highlight/*.nite
     tree-sitter highlight --check test/highlight/*.nite > /dev/null
 
