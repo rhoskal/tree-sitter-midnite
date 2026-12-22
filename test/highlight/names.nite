@@ -1,0 +1,60 @@
+module Demo.Drawing exposing (Point(..), empty?)
+# <- keyword
+#      ^^^^ module
+#          ^ punctuation.delimiter
+#           ^^^^^^^ module
+#                   ^^^^^^^^ keyword
+#                             ^^^^^ type
+#                                   ^^ operator
+#                                        ^^^^^^ function
+
+import App.Shape as S
+# <- keyword
+#          ^^^^^ module
+#                ^^ keyword
+#                   ^ module
+
+type Point<a> = Point(x : a, y : a)
+# <- keyword
+#    ^^^^^ type
+#         ^ punctuation.bracket
+#          ^ variable.parameter
+#               ^^^^^ constructor
+#                     ^ property
+#                         ^ variable.parameter
+
+fun empty?(points : List<Point<Int>>, ~limit : Int) =
+# <- keyword
+#   ^^^^^^ function
+#          ^^^^^^ variable.parameter
+#                   ^^^^ type.builtin
+#                        ^^^^^ type
+#                              ^^^ type.builtin
+#                                 ^^ punctuation.bracket
+#                                     ^ punctuation.special
+#                                      ^^^^^ variable.parameter
+    List.length(points) <= limit
+#   ^^^^ module
+#        ^^^^^^ function
+#               ^^^^^^ variable
+#                       ^^ operator
+
+fun move(p, y) = Point(..p, x = S.origin.x, y)
+#                ^^^^^ constructor
+#                      ^^ operator
+#                        ^ variable
+#                           ^ property
+#                               ^ module
+#                                 ^^^^^^ variable
+#                                        ^ property
+#                                           ^ property
+
+main = S.points |> List.filter(empty?) |> empty?(~limit = 0)
+# <- constant
+#               ^^ operator
+#                  ^^^^ module
+#                       ^^^^^^ function
+#                              ^^^^^^ function
+#                                         ^^^^^^ function
+#                                                 ^^^^^ property
+#                                                         ^ number

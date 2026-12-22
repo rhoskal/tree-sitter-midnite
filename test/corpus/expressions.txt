@@ -1,0 +1,548 @@
+=========================
+Logical precedence and comparisons
+=========================
+
+result = x or y and not a == b or c
+both = (a < b) == (b <= c)
+other = x /= y and y > z and z >= 0
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (logical_expression
+      left: (logical_expression
+        left: (identifier)
+        right: (logical_expression
+          left: (identifier)
+          right: (unary_expression
+            operand: (comparison_expression
+              left: (identifier)
+              right: (identifier)))))
+      right: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (comparison_expression
+      left: (parenthesized_expression
+        (comparison_expression
+          left: (identifier)
+          right: (identifier)))
+      right: (parenthesized_expression
+        (comparison_expression
+          left: (identifier)
+          right: (identifier)))))
+  (value_declaration
+    name: (identifier)
+    body: (logical_expression
+      left: (logical_expression
+        left: (comparison_expression
+          left: (identifier)
+          right: (identifier))
+        right: (comparison_expression
+          left: (identifier)
+          right: (identifier)))
+      right: (comparison_expression
+        left: (identifier)
+        right: (integer)))))
+
+=========================
+Arithmetic associates left and powers associate right above negation
+=========================
+
+main = a - b + c * d div e mod f - -x ^ y ^ z
+floats = a +. b *. c -. d /. e ^. -.f
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (binary_expression
+        left: (binary_expression
+          left: (identifier)
+          right: (identifier))
+        right: (binary_expression
+          left: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (identifier))
+            right: (identifier))
+          right: (identifier)))
+      right: (unary_expression
+        operand: (binary_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (identifier)
+            right: (identifier))))))
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (binary_expression
+        left: (identifier)
+        right: (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      right: (binary_expression
+        left: (identifier)
+        right: (binary_expression
+          left: (identifier)
+          right: (unary_expression
+            operand: (identifier)))))))
+
+=========================
+Prefix negation in exponents and postfix chains
+=========================
+
+result = -foo(2).base ^ -x ^ 3 * --n
+other = -.x ^. 2.0 +. -1.5
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (unary_expression
+        operand: (binary_expression
+          left: (field_expression
+            value: (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (integer)))
+            field: (identifier))
+          right: (unary_expression
+            operand: (binary_expression
+              left: (identifier)
+              right: (integer)))))
+      right: (unary_expression
+        operand: (unary_expression
+          operand: (identifier)))))
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (unary_expression
+        operand: (binary_expression
+          left: (identifier)
+          right: (float)))
+      right: (unary_expression
+        operand: (float)))))
+
+=========================
+List operators associate right together and string joins bind tighter
+=========================
+
+parts = xs ++ a <> b <> c :: d :: ys ++ []
+nested = [[1, 2], [], [3]]
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (identifier)
+      right: (binary_expression
+        left: (binary_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (identifier)
+            right: (identifier)))
+        right: (binary_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (identifier)
+            right: (list_expression))))))
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (list_expression
+        (integer)
+        (integer))
+      (list_expression)
+      (list_expression
+        (integer)))))
+
+=========================
+A pipeline groups left between list formation and comparison
+=========================
+
+main = not a + b :: xs ++ ys
+       |> List.filter(odd?)
+       |> List.take(~count = 2)
+       |> List.length() == 1 and ok
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (logical_expression
+      left: (unary_expression
+        operand: (comparison_expression
+          left: (pipe_expression
+            value: (pipe_expression
+              value: (pipe_expression
+                value: (binary_expression
+                  left: (binary_expression
+                    left: (identifier)
+                    right: (identifier))
+                  right: (binary_expression
+                    left: (identifier)
+                    right: (identifier)))
+                call: (call_expression
+                  function: (qualified_identifier
+                    module: (module_identifier)
+                    name: (identifier))
+                  arguments: (arguments
+                    (predicate_identifier))))
+              call: (call_expression
+                function: (qualified_identifier
+                  module: (module_identifier)
+                  name: (identifier))
+                arguments: (arguments
+                  (named_argument
+                    name: (identifier)
+                    value: (integer)))))
+            call: (call_expression
+              function: (qualified_identifier
+                module: (module_identifier)
+                name: (identifier))
+              arguments: (arguments)))
+          right: (integer)))
+      right: (identifier))))
+
+=========================
+Pipelines as comparison operands or parenthesized operands
+=========================
+
+same = a |> f() == b |> g()
+next = (n |> inc()) + 1
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (comparison_expression
+      left: (pipe_expression
+        value: (identifier)
+        call: (call_expression
+          function: (identifier)
+          arguments: (arguments)))
+      right: (pipe_expression
+        value: (identifier)
+        call: (call_expression
+          function: (identifier)
+          arguments: (arguments)))))
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (parenthesized_expression
+        (pipe_expression
+          value: (identifier)
+          call: (call_expression
+            function: (identifier)
+            arguments: (arguments))))
+      right: (integer))))
+
+=========================
+Pipe into constructors, callbacks, fields and returned functions
+=========================
+
+main = x |> Option.Some() |> button.on_click() |> adder(3)()
+next = event |> (choose())(extra())
+wrapped = x |> ((f(a)))
+immediate = x |> (fn (n) -> n + 1)()
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (pipe_expression
+      value: (pipe_expression
+        value: (pipe_expression
+          value: (identifier)
+          call: (call_expression
+            function: (qualified_constructor
+              module: (module_identifier)
+              name: (constructor_identifier))
+            arguments: (arguments)))
+        call: (call_expression
+          function: (field_expression
+            value: (identifier)
+            field: (identifier))
+          arguments: (arguments)))
+      call: (call_expression
+        function: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (integer)))
+        arguments: (arguments))))
+  (value_declaration
+    name: (identifier)
+    body: (pipe_expression
+      value: (identifier)
+      call: (call_expression
+        function: (parenthesized_expression
+          (call_expression
+            function: (identifier)
+            arguments: (arguments)))
+        arguments: (arguments
+          (call_expression
+            function: (identifier)
+            arguments: (arguments))))))
+  (value_declaration
+    name: (identifier)
+    body: (pipe_expression
+      value: (identifier)
+      call: (parenthesized_expression
+        (parenthesized_expression
+          (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (identifier)))))))
+  (value_declaration
+    name: (identifier)
+    body: (pipe_expression
+      value: (identifier)
+      call: (call_expression
+        function: (parenthesized_expression
+          (lambda_expression
+            parameters: (parameters
+              (parameter
+                name: (identifier)))
+            body: (binary_expression
+              left: (identifier)
+              right: (integer))))
+        arguments: (arguments)))))
+
+=========================
+Open-ended expressions extend as far right as possible
+=========================
+
+fun example(c) = if c then x else if d then y else z + 1 |> show()
+fun apply() = fn (n) -> let m = n + n in m * m |> f()
+value = (if a then b else c)(d)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (if_expression
+      condition: (identifier)
+      consequence: (identifier)
+      alternative: (if_expression
+        condition: (identifier)
+        consequence: (identifier)
+        alternative: (pipe_expression
+          value: (binary_expression
+            left: (identifier)
+            right: (integer))
+          call: (call_expression
+            function: (identifier)
+            arguments: (arguments))))))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (lambda_expression
+      parameters: (parameters
+        (parameter
+          name: (identifier)))
+      body: (let_expression
+        (value_declaration
+          name: (identifier)
+          body: (binary_expression
+            left: (identifier)
+            right: (identifier)))
+        body: (pipe_expression
+          value: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          call: (call_expression
+            function: (identifier)
+            arguments: (arguments))))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (parenthesized_expression
+        (if_expression
+          condition: (identifier)
+          consequence: (identifier)
+          alternative: (identifier)))
+      arguments: (arguments
+        (identifier)))))
+
+=========================
+End closes only the match or handler
+=========================
+
+first = match x with | Some(n) -> n | None -> 0 end + 1
+second = handle work() with | now() -> 0 end(1).field
+third = match f with | Some(g) -> g | _ -> identity end |> choose()
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (match_expression
+        subject: (identifier)
+        (match_branch
+          pattern: (constructor_pattern
+            constructor: (constructor_identifier)
+            arguments: (pattern_arguments
+              (identifier)))
+          body: (identifier))
+        (match_branch
+          pattern: (constructor_pattern
+            constructor: (constructor_identifier))
+          body: (integer)))
+      right: (integer)))
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (call_expression
+        function: (handle_expression
+          target: (call_expression
+            function: (identifier)
+            arguments: (arguments))
+          (handler_branch
+            operation: (identifier)
+            parameters: (handler_parameters)
+            body: (integer)))
+        arguments: (arguments
+          (integer)))
+      field: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (pipe_expression
+      value: (match_expression
+        subject: (identifier)
+        (match_branch
+          pattern: (constructor_pattern
+            constructor: (constructor_identifier)
+            arguments: (pattern_arguments
+              (identifier)))
+          body: (identifier))
+        (match_branch
+          pattern: (wildcard)
+          body: (identifier)))
+      call: (call_expression
+        function: (identifier)
+        arguments: (arguments)))))
+
+=========================
+Positional and named arguments, shorthand, lambdas and fields
+=========================
+
+answer = f(xs, fn (x) -> x + 1, ~count = 3, ~label)
+user = Data.User(name, active = True)
+other = make(first = 2, ~second = a.b)
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (identifier)
+        (lambda_expression
+          parameters: (parameters
+            (parameter
+              name: (identifier)))
+          body: (binary_expression
+            left: (identifier)
+            right: (integer)))
+        (named_argument
+          name: (identifier)
+          value: (integer))
+        (named_argument
+          name: (identifier)))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (qualified_constructor
+        module: (module_identifier)
+        name: (constructor_identifier))
+      arguments: (arguments
+        (identifier)
+        (field_argument
+          name: (identifier)
+          value: (constructor_identifier)))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (field_argument
+          name: (identifier)
+          value: (integer))
+        (named_argument
+          name: (identifier)
+          value: (field_expression
+            value: (identifier)
+            field: (identifier)))))))
+
+=========================
+Record updates copy expressions and can nest
+=========================
+
+main = Geometry.Line(..choose(a, b), start = Point(..line.start, x = 0.0), color).start.x
+next = (Point)(..if c then p else q, y)
+unchecked = Point(..p, 1.0)
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (field_expression
+        value: (update_expression
+          constructor: (qualified_constructor
+            module: (module_identifier)
+            name: (constructor_identifier))
+          source: (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (identifier)
+              (identifier)))
+          change: (field_argument
+            name: (identifier)
+            value: (update_expression
+              constructor: (constructor_identifier)
+              source: (field_expression
+                value: (identifier)
+                field: (identifier))
+              change: (field_argument
+                name: (identifier)
+                value: (float))))
+          change: (identifier))
+        field: (identifier))
+      field: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (update_expression
+      constructor: (parenthesized_expression
+        (constructor_identifier))
+      source: (if_expression
+        condition: (identifier)
+        consequence: (identifier)
+        alternative: (identifier))
+      change: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (update_expression
+      constructor: (constructor_identifier)
+      source: (identifier)
+      change: (float))))

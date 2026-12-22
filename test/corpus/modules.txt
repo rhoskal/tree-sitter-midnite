@@ -1,0 +1,361 @@
+========================
+Empty file
+========================
+
+---
+
+(source_file)
+
+=========================
+Dotted module, public members and opaque names
+=========================
+
+## The drawing API.
+module Geometry.UI.Shape exposing
+    ( Shape(..)
+    , Renderable(..)
+    , Canvas
+    , empty?
+    , draw
+    )
+
+---
+
+(source_file
+  (doc_comment)
+  (module_declaration
+    name: (module_name
+      (module_identifier)
+      (module_identifier)
+      (module_identifier))
+    exposing: (exposing_list
+      (exposed_type
+        name: (type_identifier))
+      (exposed_type
+        name: (type_identifier))
+      (exposed_type
+        name: (type_identifier))
+      (predicate_identifier)
+      (identifier))))
+
+=========================
+Imports, aliases and explicit exposure
+=========================
+
+import Task
+import Geometry.Shape as S
+import Geometry.UI.Color exposing (Color(..), name)
+import Data.Json.Decode as D exposing (Decoder, null?, text)
+main = D.null?(S.empty)
+
+---
+
+(source_file
+  (import_declaration
+    module: (module_name
+      (module_identifier)))
+  (import_declaration
+    module: (module_name
+      (module_identifier)
+      (module_identifier))
+    alias: (module_identifier))
+  (import_declaration
+    module: (module_name
+      (module_identifier)
+      (module_identifier)
+      (module_identifier))
+    exposing: (exposing_list
+      (exposed_type
+        name: (type_identifier))
+      (identifier)))
+  (import_declaration
+    module: (module_name
+      (module_identifier)
+      (module_identifier)
+      (module_identifier))
+    alias: (module_identifier)
+    exposing: (exposing_list
+      (exposed_type
+        name: (type_identifier))
+      (predicate_identifier)
+      (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (qualified_identifier
+        module: (module_identifier)
+        name: (predicate_identifier))
+      arguments: (arguments
+        (qualified_identifier
+          module: (module_identifier)
+          name: (identifier))))))
+
+=========================
+Qualification stops at the first lowercase name
+=========================
+
+origin = Geometry.Shape.origin.x
+value = Data.Values.source().item.name
+apply = UI.Events.current.on_click(1)
+shape = Geometry.Shape.Point(x = 1, y = 2).x
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (qualified_identifier
+        module: (module_identifier)
+        module: (module_identifier)
+        name: (identifier))
+      field: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (field_expression
+        value: (call_expression
+          function: (qualified_identifier
+            module: (module_identifier)
+            module: (module_identifier)
+            name: (identifier))
+          arguments: (arguments))
+        field: (identifier))
+      field: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (field_expression
+        value: (qualified_identifier
+          module: (module_identifier)
+          module: (module_identifier)
+          name: (identifier))
+        field: (identifier))
+      arguments: (arguments
+        (integer))))
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (call_expression
+        function: (qualified_constructor
+          module: (module_identifier)
+          module: (module_identifier)
+          name: (constructor_identifier))
+        arguments: (arguments
+          (field_argument
+            name: (identifier)
+            value: (integer))
+          (field_argument
+            name: (identifier)
+            value: (integer))))
+      field: (identifier))))
+
+=========================
+Names, keyword prefixes and predicates as values
+=========================
+
+fun _hidden?(if_2, _rest) = if_2 == _rest
+fun handles(modulo, divisor) = modulo div divisor
+main = List.filter([_a1, __, _2], _hidden?)
+more = List.map(predicates, List.empty?)
+
+---
+
+(source_file
+  (function_declaration
+    name: (predicate_identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier))
+      (parameter
+        name: (identifier)))
+    body: (comparison_expression
+      left: (identifier)
+      right: (identifier)))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier))
+      (parameter
+        name: (identifier)))
+    body: (binary_expression
+      left: (identifier)
+      right: (identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (qualified_identifier
+        module: (module_identifier)
+        name: (identifier))
+      arguments: (arguments
+        (list_expression
+          (identifier)
+          (identifier)
+          (identifier))
+        (predicate_identifier))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (qualified_identifier
+        module: (module_identifier)
+        name: (identifier))
+      arguments: (arguments
+        (identifier)
+        (qualified_identifier
+          module: (module_identifier)
+          name: (predicate_identifier))))))
+
+=========================
+Contextual declaration starters as values, parameters and functions
+=========================
+
+effect = 1 foreign : Int = effect
+implement = foreign constraint = implement
+fun uses(for, fits, ~effect) = for(fits, ~effect)
+fun constraint?(foreign) = foreign == 0
+main = let effect = uses foreign = constraint in effect(foreign)
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (integer))
+  (value_declaration
+    name: (identifier)
+    type: (named_type
+      name: (type_identifier))
+    body: (identifier))
+  (value_declaration
+    name: (identifier)
+    body: (identifier))
+  (value_declaration
+    name: (identifier)
+    body: (identifier))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier))
+      (parameter
+        name: (identifier))
+      (named_parameter
+        name: (identifier)))
+    body: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (identifier)
+        (named_argument
+          name: (identifier)))))
+  (function_declaration
+    name: (predicate_identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (comparison_expression
+      left: (identifier)
+      right: (integer)))
+  (value_declaration
+    name: (identifier)
+    body: (let_expression
+      (value_declaration
+        name: (identifier)
+        body: (identifier))
+      (value_declaration
+        name: (identifier)
+        body: (identifier))
+      body: (call_expression
+        function: (identifier)
+        arguments: (arguments
+          (identifier))))))
+
+=========================
+Contextual words in type and expression positions
+=========================
+
+fun f(effect : uses, fits : () uses foreign -> uses) uses foreign : uses
+    where uses : Eq, foreign fits (IO.Read) =
+    if effect == fits() then effect else uses(for)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_variable))
+      (parameter
+        name: (identifier)
+        type: (function_type
+          parameters: (parameter_types)
+          uses: (uses_clause
+            (effect_variable))
+          return_type: (type_variable))))
+    uses: (uses_clause
+      (effect_variable))
+    return_type: (type_variable)
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          name: (constraint_identifier)))
+      (effect_bound
+        variable: (effect_variable)
+        (effect_name
+          module: (module_identifier)
+          name: (effect_identifier))))
+    body: (if_expression
+      condition: (comparison_expression
+        left: (identifier)
+        right: (call_expression
+          function: (identifier)
+          arguments: (arguments)))
+      consequence: (identifier)
+      alternative: (call_expression
+        function: (identifier)
+        arguments: (arguments
+          (identifier))))))
+
+=========================
+No layout boundaries between header, imports or declarations
+=========================
+
+module M exposing (f, x) import A as B import C x = 1 fun f() = B.read
+  (x) value = C.Done
+
+---
+
+(source_file
+  (module_declaration
+    name: (module_name
+      (module_identifier))
+    exposing: (exposing_list
+      (identifier)
+      (identifier)))
+  (import_declaration
+    module: (module_name
+      (module_identifier))
+    alias: (module_identifier))
+  (import_declaration
+    module: (module_name
+      (module_identifier)))
+  (value_declaration
+    name: (identifier)
+    body: (integer))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (call_expression
+      function: (qualified_identifier
+        module: (module_identifier)
+        name: (identifier))
+      arguments: (arguments
+        (identifier))))
+  (value_declaration
+    name: (identifier)
+    body: (qualified_constructor
+      module: (module_identifier)
+      name: (constructor_identifier))))

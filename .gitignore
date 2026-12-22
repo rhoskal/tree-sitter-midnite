@@ -6,6 +6,13 @@
 .direnv
 .nix-*
 
+# Local Tree-sitter builds and parser debug output
+/midnite.dylib
+/midnite.so
+/midnite.dll
+/midnite.wasm
+/log.html
+
 # Misc
 .DS_Store
 *~

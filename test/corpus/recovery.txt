@@ -1,0 +1,178 @@
+=========================
+Unfinished export list preserves imports and declarations
+=========================
+
+module Geometry.Foo exposing (area
+import Foo
+fun area() = ""
+
+---
+
+(source_file
+  (module_declaration
+    name: (module_name (module_identifier) (module_identifier))
+    exposing: (exposing_list (identifier) (MISSING ")")))
+  (import_declaration module: (module_name (module_identifier)))
+  (function_declaration name: (identifier) parameters: (parameters) body: (string)))
+
+=========================
+Missing body before another function
+=========================
+
+fun broken(x) =
+fun next(y) = y
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters (parameter name: (identifier)))
+    body: (MISSING identifier))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters (parameter name: (identifier)))
+    body: (identifier)))
+
+=========================
+Unfinished operand at the cursor
+=========================
+
+fun broken(x) = 1 +
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters (parameter name: (identifier)))
+    body: (binary_expression left: (integer) right: (MISSING identifier))))
+
+=========================
+Incomplete pipeline leaves the next declaration intact
+=========================
+
+fun f(x) = x |>
+fun g() = 1
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters (parameter name: (identifier)))
+    body: (identifier))
+  (ERROR)
+  (function_declaration name: (identifier) parameters: (parameters) body: (integer)))
+
+=========================
+A dot at end of line does not read the next declaration
+=========================
+
+a = m.
+b = 42
+
+---
+
+(source_file
+  (value_declaration name: (identifier) body: (identifier))
+  (ERROR)
+  (value_declaration name: (identifier) body: (integer)))
+
+=========================
+A branch without an answer does not consume the next branch
+=========================
+
+x = match a with | A -> | B -> 1 end
+next = 3
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (constructor_pattern constructor: (constructor_identifier))
+        body: (MISSING identifier))
+      (match_branch
+        pattern: (constructor_pattern constructor: (constructor_identifier))
+        body: (integer))))
+  (value_declaration name: (identifier) body: (integer)))
+
+=========================
+Missing end before a function
+=========================
+
+value = match x with | Some(y) -> y
+fun later() = 1
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments (identifier)))
+        body: (identifier))
+      (MISSING "end")))
+  (function_declaration name: (identifier) parameters: (parameters) body: (integer)))
+
+=========================
+Unclosed type argument list
+=========================
+
+fun long(x : List<Thing) = x
+next = 1
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (named_type name: (type_identifier))
+            (MISSING ">")))))
+    body: (identifier))
+  (value_declaration name: (identifier) body: (integer)))
+
+=========================
+Unclosed call before a new function
+=========================
+
+fun f(x) = g(1, x
+fun h()=1
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters (parameter name: (identifier)))
+    body: (call_expression
+      function: (identifier)
+      arguments: (arguments (integer) (identifier) (MISSING ")"))))
+  (function_declaration name: (identifier) parameters: (parameters) body: (integer)))
+
+=========================
+Unclosed ordinary string stops at the line break
+=========================
+
+bad = "open
+good = 1
+
+---
+
+(source_file
+  (value_declaration name: (identifier) body: (string (MISSING """)))
+  (value_declaration name: (identifier) body: (integer)))

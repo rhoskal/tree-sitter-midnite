@@ -1,0 +1,212 @@
+=========================
+Bases, separators and the smallest signed integer
+=========================
+
+numbers = [0, 010, 1_234_567, 0b10_01, 0o1_7, 0xCA_fe, -0x8000_0000_0000_0000]
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (integer)
+      (integer)
+      (integer)
+      (integer)
+      (integer)
+      (integer)
+      (unary_expression
+        operand: (integer)))))
+
+=========================
+Fractions, exponents and numeric field access
+=========================
+
+numbers = [3.14, 1_000.0_5, 1.0e3, 1.25e-12, -1.5, -.0.0]
+field = 1.value
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (float)
+      (float)
+      (float)
+      (float)
+      (unary_expression
+        operand: (float))
+      (unary_expression
+        operand: (float))))
+  (value_declaration
+    name: (identifier)
+    body: (field_expression
+      value: (integer)
+      field: (identifier))))
+
+=========================
+Characters are Unicode scalars or single escapes
+=========================
+
+chars = ['a', 'é', '😺', '#', ' ', '"', '\'', '\\', '\t', '\n', '\r', '\u{1f600}', '\u{10FFFF}']
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (character)
+      (character)
+      (character)
+      (character)
+      (character)
+      (character)
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence))
+      (character
+        (escape_sequence)))))
+
+=========================
+Ordinary strings, escapes and literal comment markers
+=========================
+
+texts = ["", "# not a comment", "say \"hi\"", "\\\t\r\n", "\u{24}{x}", "café 😺"]
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (string)
+      (string)
+      (string
+        (escape_sequence)
+        (escape_sequence))
+      (string
+        (escape_sequence)
+        (escape_sequence)
+        (escape_sequence)
+        (escape_sequence))
+      (string
+        (escape_sequence))
+      (string))))
+
+=========================
+Sigils and braces are ordinary text when separated or escaped
+=========================
+
+texts = ["#", "$$", "{#cat}", "### {$#}", "\u{23}{name}", "#\t{#"]
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (string)
+      (string)
+      (string)
+      (string)
+      (string (escape_sequence))
+      (string (escape_sequence)))))
+
+=========================
+Multiline strings can contain code, quotes and hashes
+=========================
+
+message =
+    """
+    ## Nothing here is a comment.
+    "double" and "" and \"""
+
+      let text = \u{41}\t in text
+    """ <> "!" # real comment
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (binary_expression
+      left: (multiline_string
+        (escape_sequence)
+        (escape_sequence)
+        (escape_sequence))
+      right: (string)))
+  (comment))
+
+=========================
+Empty multiline string and a multiline literal in a pattern
+=========================
+
+empty = """
+"""
+item = match text with
+| """
+hello
+""" -> True
+| _ -> False
+end
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (multiline_string))
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (multiline_string)
+        body: (constructor_identifier))
+      (match_branch
+        pattern: (wildcard)
+        body: (constructor_identifier)))))
+
+=========================
+Exactly two hashes document a declaration
+=========================
+
+# plain
+### heading
+####
+#
+## Summary.
+##
+## ```
+## value == "#"
+## ```
+value = "#" # after code
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (value_declaration
+    name: (identifier)
+    body: (string))
+  (comment))

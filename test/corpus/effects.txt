@@ -1,0 +1,413 @@
+=========================
+Constraint definition and implementations
+=========================
+
+## Text conversion.
+constraint Show<a>=
+    ## Show a value.
+    fun show(item : a, ~indent : Int) : String
+end
+implement Show for Int = display
+implement Data.Text.Show for Box<a> where a : Data.Text.Show, a : Comparable = show_box
+
+---
+
+(source_file
+  (doc_comment)
+  (constraint_declaration
+    name: (constraint_identifier)
+    parameter: (type_variable)
+    (doc_comment)
+    member: (function_signature
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type_variable))
+        (named_parameter
+          name: (identifier)
+          type: (named_type
+            name: (type_identifier))))
+      return_type: (named_type
+        name: (type_identifier))))
+  (implementation_declaration
+    constraint: (constraint_name
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier))
+    provider: (identifier))
+  (implementation_declaration
+    constraint: (constraint_name
+      module: (module_identifier)
+      module: (module_identifier)
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier)
+      arguments: (type_arguments
+        (type_variable)))
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          module: (module_identifier)
+          module: (module_identifier)
+          name: (constraint_identifier)))
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          name: (constraint_identifier))))
+    provider: (identifier)))
+
+=========================
+An effect with several operations and documentation
+=========================
+
+## Storage.
+effect Store =
+    ## Read the current value.
+    fun get() : Int
+    fun set(~value : Int) : Unit
+    fun after?(instant : Int, ~limit : Int) : Bool
+end
+
+---
+
+(source_file
+  (doc_comment)
+  (effect_declaration
+    name: (effect_identifier)
+    (doc_comment)
+    operation: (function_signature
+      name: (identifier)
+      parameters: (parameters)
+      return_type: (named_type
+        name: (type_identifier)))
+    operation: (function_signature
+      name: (identifier)
+      parameters: (parameters
+        (named_parameter
+          name: (identifier)
+          type: (named_type
+            name: (type_identifier))))
+      return_type: (named_type
+        name: (type_identifier)))
+    operation: (function_signature
+      name: (predicate_identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (named_type
+            name: (type_identifier)))
+        (named_parameter
+          name: (identifier)
+          type: (named_type
+            name: (type_identifier))))
+      return_type: (named_type
+        name: (type_identifier)))))
+
+=========================
+Requirements on a function, callback and returned function
+=========================
+
+fun on_demand(step : (a) uses e, IO.File.Read -> b, x : a)
+    uses Clock, h : () uses e -> b
+    where a : Codec.Show, e fits (Log, IO.File.Read, h), h fits () =
+    fn () -> step(x)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (function_type
+          parameters: (parameter_types
+            (type_variable))
+          uses: (uses_clause
+            (effect_variable)
+            (effect_name
+              module: (module_identifier)
+              module: (module_identifier)
+              name: (effect_identifier)))
+          return_type: (type_variable)))
+      (parameter
+        name: (identifier)
+        type: (type_variable)))
+    uses: (uses_clause
+      (effect_name
+        name: (effect_identifier))
+      (effect_variable))
+    return_type: (function_type
+      parameters: (parameter_types)
+      uses: (uses_clause
+        (effect_variable))
+      return_type: (type_variable))
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          module: (module_identifier)
+          name: (constraint_identifier)))
+      (effect_bound
+        variable: (effect_variable)
+        (effect_name
+          name: (effect_identifier))
+        (effect_name
+          module: (module_identifier)
+          module: (module_identifier)
+          name: (effect_identifier))
+        (effect_variable))
+      (effect_bound
+        variable: (effect_variable)))
+    body: (lambda_expression
+      parameters: (parameters)
+      body: (call_expression
+        function: (identifier)
+        arguments: (arguments
+          (identifier))))))
+
+=========================
+Effect bounds without a return annotation
+=========================
+
+fun go(job : () uses e -> a) uses h where e fits (h) = job()
+fun same?(x : a, y : a) where a : Eq = x == y
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (function_type
+          parameters: (parameter_types)
+          uses: (uses_clause
+            (effect_variable))
+          return_type: (type_variable))))
+    uses: (uses_clause
+      (effect_variable))
+    where: (where_clause
+      (effect_bound
+        variable: (effect_variable)
+        (effect_variable)))
+    body: (call_expression
+      function: (identifier)
+      arguments: (arguments)))
+  (function_declaration
+    name: (predicate_identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_variable))
+      (parameter
+        name: (identifier)
+        type: (type_variable)))
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          name: (constraint_identifier))))
+    body: (comparison_expression
+      left: (identifier)
+      right: (identifier))))
+
+=========================
+Foreign declaration boundaries and predicates
+=========================
+
+foreign effect Concurrent
+foreign fun round(x : Float) : Int
+foreign fun same?(a : t, b : t) : Bool where t : Eq
+foreign fun map(list : List<a>, f : (a) uses e -> b, ~limit : Int) uses Concurrent, e : List<b>
+foreign fun now() : () uses Clock.Read -> Int
+main = same?(1, 2)
+
+---
+
+(source_file
+  (foreign_effect_declaration
+    name: (effect_identifier))
+  (foreign_function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier))))
+    return_type: (named_type
+      name: (type_identifier)))
+  (foreign_function_declaration
+    name: (predicate_identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_variable))
+      (parameter
+        name: (identifier)
+        type: (type_variable)))
+    return_type: (named_type
+      name: (type_identifier))
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          name: (constraint_identifier)))))
+  (foreign_function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (type_variable))))
+      (parameter
+        name: (identifier)
+        type: (function_type
+          parameters: (parameter_types
+            (type_variable))
+          uses: (uses_clause
+            (effect_variable))
+          return_type: (type_variable)))
+      (named_parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier))))
+    uses: (uses_clause
+      (effect_name
+        name: (effect_identifier))
+      (effect_variable))
+    return_type: (named_type
+      name: (type_identifier)
+      arguments: (type_arguments
+        (type_variable))))
+  (foreign_function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    return_type: (function_type
+      parameters: (parameter_types)
+      uses: (uses_clause
+        (effect_name
+          module: (module_identifier)
+          name: (effect_identifier)))
+      return_type: (named_type
+        name: (type_identifier))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (predicate_identifier)
+      arguments: (arguments
+        (integer)
+        (integer)))))
+
+=========================
+Stateless handlers name qualified and predicate operations
+=========================
+
+main =
+    handle go() |> finish() with
+    | Device.Clock.now() -> 42
+    | after?(n, limit) -> n > limit
+    | log(_) -> Unit
+    end
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (handle_expression
+      target: (pipe_expression
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments))
+        call: (call_expression
+          function: (identifier)
+          arguments: (arguments)))
+      (handler_branch
+        operation: (qualified_identifier
+          module: (module_identifier)
+          module: (module_identifier)
+          name: (identifier))
+        parameters: (handler_parameters)
+        body: (integer))
+      (handler_branch
+        operation: (predicate_identifier)
+        parameters: (handler_parameters
+          (identifier)
+          (identifier))
+        body: (comparison_expression
+          left: (identifier)
+          right: (identifier)))
+      (handler_branch
+        operation: (identifier)
+        parameters: (handler_parameters
+          (wildcard))
+        body: (constructor_identifier)))))
+
+=========================
+Handler state and a nested handler
+=========================
+
+fun record(job) =
+    handle job() with lines = initial() |> List.reverse()
+    | Console.write_line(text) -> Pair(Ok(Unit), text :: lines)
+    | Console.read_line() -> handle read() with | get() -> lines end
+    end
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (handle_expression
+      target: (call_expression
+        function: (identifier)
+        arguments: (arguments))
+      state: (handler_state
+        name: (identifier)
+        value: (pipe_expression
+          value: (call_expression
+            function: (identifier)
+            arguments: (arguments))
+          call: (call_expression
+            function: (qualified_identifier
+              module: (module_identifier)
+              name: (identifier))
+            arguments: (arguments))))
+      (handler_branch
+        operation: (qualified_identifier
+          module: (module_identifier)
+          name: (identifier))
+        parameters: (handler_parameters
+          (identifier))
+        body: (call_expression
+          function: (constructor_identifier)
+          arguments: (arguments
+            (call_expression
+              function: (constructor_identifier)
+              arguments: (arguments
+                (constructor_identifier)))
+            (binary_expression
+              left: (identifier)
+              right: (identifier)))))
+      (handler_branch
+        operation: (qualified_identifier
+          module: (module_identifier)
+          name: (identifier))
+        parameters: (handler_parameters)
+        body: (handle_expression
+          target: (call_expression
+            function: (identifier)
+            arguments: (arguments))
+          (handler_branch
+            operation: (identifier)
+            parameters: (handler_parameters)
+            body: (identifier)))))))

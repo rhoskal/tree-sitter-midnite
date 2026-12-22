@@ -24,38 +24,15 @@
       devShells = forEachSupportedSystem (
         { pkgs }:
         {
-          default = pkgs.mkShellNoCC {
-            packages =
-              with pkgs;
-              [
-                just
-                nixd
-                nixfmt
-                nodejs
-                (pnpm_12.override { nodejs-slim = nodejs_26; })
-                tree-sitter
-              ]
-              ++ (
-                if stdenv.hostPlatform.isLinux then
-                  [
-                    inotify-tools
-                    libnotify
-                  ]
-                else if stdenv.hostPlatform.isDarwin then
-                  [
-                    terminal-notifier
-                    apple-sdk
-                  ]
-                else
-                  [ ]
-              );
-
-            shellHook = ''
-              mkdir -p .nix-pnpm
-
-              export LC_ALL=en_US.UTF-8
-              export PNPM_HOME=$PWD/.nix-pnpm
-            '';
+          # mkShell includes the native C toolchain used by tree-sitter test.
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              just
+              nixd
+              nixfmt
+              nodejs
+              tree-sitter
+            ];
           };
         }
       );

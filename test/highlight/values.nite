@@ -1,0 +1,58 @@
+# An ordinary comment
+# <- comment
+### A section
+# <- comment
+## A predicate.
+## ^ comment.documentation
+fun test?(n) = not n<-1 and True or False
+#              ^^^ operator
+#                   ^ operator
+#                    ^ operator
+#                     ^ number
+#                       ^^^ operator
+#                           ^^^^ constant.builtin
+#                                ^^ operator
+#                                   ^^^^^ constant.builtin
+
+fun read(input) =
+    let
+        Ok(n) <- parse(input)
+#       ^^ constructor
+#             ^^ operator
+#                ^^^^^ function
+    in
+    match n with
+    | Point(x = first, y) -> first
+#     ^^^^^ constructor
+#           ^ property
+#               ^^^^^ variable
+    | -3 -> 0x1F
+#     ^ operator
+#      ^ number
+#           ^^^^ number
+    | "-" <> tail :: _ -> tail
+#     ^^^ string
+#         ^^ operator
+#                 ^^ operator
+#                    ^ variable.builtin
+    end
+
+text = "# hash\n\u{41}" # outside
+#       ^ string
+#             ^^ string.escape
+#               ^^^^^^ string.escape
+#                       ^ comment
+chars = ['a', '\t']
+#       ^ punctuation.bracket
+#         ^ string
+#              ^^ string.escape
+numbers = [0b10, 0o77, 1_000.5e-3]
+#          ^^^^ number
+#                ^^^^ number
+#                      ^^^^^^^^^^ number
+
+help = """
+       ## text, not docs
+       """ # after
+#      ^^^ string
+#          ^ comment

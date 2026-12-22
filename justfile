@@ -1,0 +1,81 @@
+set positional-arguments
+
+help:
+    @just --list
+
+# Regenerate src/ (include it with grammar changes)
+generate:
+    tree-sitter generate --abi 15
+
+# Build a native parser for the current platform
+build: generate
+    tree-sitter build
+
+# Run the corpus and highlight assertions, optionally filtering with -i
+test *args:
+    tree-sitter test --rebuild "$@"
+
+# Compare with a fresh generation without touching the working tree
+check-generated:
+    #!/usr/bin/env sh
+    set -eu
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    tree-sitter generate --abi 15 --output "$tmp"
+    diff -qr src "$tmp"
+
+# Standalone checks; no compiler checkout needed
+check: check-generated test
+    tree-sitter parse --quiet test/highlight/*.nite
+    tree-sitter highlight --check test/highlight/*.nite > /dev/null
+
+# Exercise incremental edits and undo on corpus fixtures
+fuzz *args:
+    tree-sitter fuzz "$@"
+
+# Show a syntax tree for files or stdin (try --cst for punctuation)
+parse *args:
+    tree-sitter parse "$@"
+
+# Preview syntax colors in the terminal
+highlight *args:
+    tree-sitter highlight --scope source.midnite "$@"
+
+# Check known-valid compiler sources, including nested tests and CLI applications
+real root="../midnite":
+    #!/usr/bin/env sh
+    set -eu
+    files=$(mktemp)
+    trap 'rm -f "$files"' EXIT
+    status=0
+    for dir in stdlib test/Library test/Support test/testing.t test/cli.t/index test/cli.t/invocation test/cli.t/tasks; do
+        echo "$dir"
+        find "$1/$dir" -type f -name '*.nite' > "$files"
+        if [ ! -s "$files" ]; then
+            echo "No .nite files in $1/$dir" >&2
+            exit 1
+        fi
+        tree-sitter parse --quiet --stat --paths "$files" || status=1
+    done
+    exit "$status"
+
+# Include mixed positive/negative fixtures when the compiler has been built
+compare root="../midnite":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    compiler=${MIDNITE:-"$1/_build/install/default/bin/midnite"}
+    command -v "$compiler" > /dev/null || { echo "Missing compiler: $compiler" >&2; exit 1; }
+    files=$(mktemp)
+    trap 'rm -f "$files"' EXIT
+    find "$1/stdlib" "$1/test" -type f -name '*.nite' | while IFS= read -r file; do
+        if "$compiler" fmt --stdin < "$file" > /dev/null 2>&1; then
+            printf '%s\n' "$file"
+        elif [ "$?" -eq 123 ]; then
+            echo "Skipping compiler-rejected fixture: $file" >&2
+        else
+            echo "Could not run formatter on $file" >&2
+            exit 1
+        fi
+    done > "$files"
+    test -s "$files"
+    tree-sitter parse --quiet --stat --paths "$files"

@@ -1,0 +1,66 @@
+foreign effect Concurrent
+# <- keyword
+#       ^^^^^^ keyword
+#              ^^^^^^^^^^ type
+
+foreign fun ready?() uses Concurrent : Bool
+#           ^^^^^^ function
+#                    ^^^^ keyword
+#                         ^^^^^^^^^^ type
+#                                      ^^^^ type.builtin
+
+constraint Show<a> = fun show(item : a) : String end
+# <- keyword
+#          ^^^^ type
+#              ^ punctuation.bracket
+#               ^ variable.parameter
+#                        ^^^^ function
+#                             ^^^^ variable.parameter
+#                                                ^^^ keyword
+
+implement Show for Int = render
+# <- keyword
+#         ^^^^ type
+#              ^^^ keyword
+#                  ^^^ type.builtin
+#                        ^^^^^^ function
+
+effect Clock = fun now() : Int end
+# <- keyword
+#      ^^^^^ type
+#                  ^^^ function
+
+fun run(f : () uses e -> a) uses e where a : Codec.Show, e fits (Time.Read) =
+#              ^^^^ keyword
+#                   ^ variable.parameter
+#                     ^^ operator
+#                                  ^^^^^ keyword
+#                                            ^^^^^ module
+#                                                  ^^^^ type
+#                                                          ^^^^ keyword
+#                                                                ^^^^ module
+#                                                                     ^^^^ type
+    handle f() with count = 0
+#   ^^^^^^ keyword
+#          ^ function
+#              ^^^^ keyword
+#                   ^^^^^ variable
+    | Time.read(delta, _) -> Pair(count, count + delta)
+#   ^ punctuation.special
+#     ^^^^ module
+#          ^^^^ function
+#               ^^^^^ variable.parameter
+#                      ^ variable.builtin
+#                         ^^ operator
+#                            ^^^^ constructor
+    end
+
+fun effect(uses, foreign) = uses(foreign)
+#   ^^^^^^ function
+#          ^^^^ variable.parameter
+#                ^^^^^^^ variable.parameter
+#                           ^^^^ function
+#                                ^^^^^^^ variable
+foreign = effect(1, 2)
+# <- constant
+#         ^^^^^^ function
