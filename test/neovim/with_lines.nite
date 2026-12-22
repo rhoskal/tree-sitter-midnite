@@ -1,0 +1,16 @@
+fun with_lines(text, job) =
+    let
+        lines =
+            text
+            |> String.replace(~each = "\r\n", ~by = "\n")
+            |> String.split(~separator = "\n")
+    in
+    handle job() with pending = lines
+    | Console.read_line() ->
+        match pending with
+        | [] -> Pair(Err(Console.EndOfInput), [])
+        | [""] -> Pair(Err(Console.EndOfInput), [])
+        | line :: rest -> Pair(Ok(line), rest)
+        end
+    end
+    |> Pair.first()

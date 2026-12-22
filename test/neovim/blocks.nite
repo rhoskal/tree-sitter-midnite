@@ -1,0 +1,43 @@
+## Render messages.
+## Custom labels are prefixed.
+module Labels exposing
+    ( Answer(..)
+    , render
+    )
+
+
+type Answer =
+    | Missing
+    | Text(String)
+
+
+constraint Show<a> =
+    fun show(value : a) : String
+end
+
+
+effect Console =
+    fun read() : String
+end
+
+
+fun render(prefix) =
+    fn (answer) ->
+        match answer with
+        | Missing -> "missing"
+        | Text(value) ->
+            if value == "" then
+                prefix
+            else
+                prefix <> value
+        end
+
+
+examples =
+    [ "plain"
+    , """
+      match text with
+      | _ -> "example"
+      end
+      """
+    ]
