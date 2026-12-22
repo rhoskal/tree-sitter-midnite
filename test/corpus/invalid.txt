@@ -1,0 +1,273 @@
+=========================
+Reserved words are not names
+:error
+=========================
+
+fun with(x) = x
+
+---
+
+=========================
+A predicate suffix cannot make a keyword into a name
+:error
+=========================
+
+fun mod?(x) = x
+
+---
+
+=========================
+Parameters cannot have a predicate suffix
+:error
+=========================
+
+fun f(first?) = first?
+
+---
+
+=========================
+Question marks cannot stand alone
+:error
+=========================
+
+fun f ?(x) = x
+
+---
+
+=========================
+An import cannot follow a value
+:error
+=========================
+
+x = 1
+import Foo
+
+---
+
+=========================
+No wildcard for a whole module
+:error
+=========================
+
+module M exposing (..)
+
+---
+
+=========================
+No space beside a qualification dot
+:error
+=========================
+
+main = Clock. now()
+
+---
+
+=========================
+Comparisons cannot chain through a pipeline
+:error
+=========================
+
+main = a < b |> f() < c
+
+---
+
+=========================
+Pipe requires a call
+:error
+=========================
+
+main = numbers |> List.length
+
+---
+
+=========================
+Grouping a name does not make a call
+:error
+=========================
+
+main = x |> (f)
+
+---
+
+=========================
+Arithmetic after a pipeline needs parentheses
+:error
+=========================
+
+main = numbers |> List.length() + 1
+
+---
+
+=========================
+A pipe cannot target an update
+:error
+=========================
+
+main = 1 |> Point(..p, x)
+
+---
+
+=========================
+The fallible arrow cannot have a space
+:error
+=========================
+
+main = let Some(x) < - value in Some(x)
+
+---
+
+=========================
+No trailing comma in a list
+:error
+=========================
+
+main = [1, 2,]
+
+---
+
+=========================
+No positional parameter after a named parameter
+:error
+=========================
+
+fun f(~x, y) = y
+
+---
+
+=========================
+A tilde must touch the argument name
+:error
+=========================
+
+main = f(1, ~ count = 2)
+
+---
+
+=========================
+No argument placeholder
+:error
+=========================
+
+main = numbers |> List.map(_, f)
+
+---
+
+=========================
+Constructors do not take tilde arguments
+:error
+=========================
+
+main = User(~name = "Ada")
+
+---
+
+=========================
+Constructor fields must be all named or all positional
+:error
+=========================
+
+type Point = Point(x : Float, Float)
+
+---
+
+=========================
+A signature requires parameter types
+:error
+=========================
+
+effect Store = fun put(value) : Unit end
+
+---
+
+=========================
+Constraint functions have no uses clause
+:error
+=========================
+
+constraint Show<a> = fun show(x : a) uses Log : String end
+
+---
+
+=========================
+Handlers take names, not patterns
+:error
+=========================
+
+main = handle job() with | read(Some(x)) -> x end
+
+---
+
+=========================
+No float patterns
+:error
+=========================
+
+main = match n with | 3.5 -> True end
+
+---
+
+=========================
+A character is not a string
+:error
+=========================
+
+main = 'ab'
+
+---
+
+=========================
+Unknown escape
+:error
+=========================
+
+main = "\q"
+
+---
+
+=========================
+No dollar interpolation
+:error
+=========================
+
+main = "héllo, ${name}"
+
+---
+
+=========================
+No hash interpolation
+:error
+=========================
+
+main = "#{name}"
+
+---
+
+=========================
+There is no interpolation in multiline strings either
+:error
+=========================
+
+main =
+    """
+    hello, #{name}
+    """
+
+---
+
+=========================
+An exponent requires a decimal point in the mantissa
+:error
+=========================
+
+main = 1e3
+
+---
+
+=========================
+Separators go between digits
+:error
+=========================
+
+main = 0xFF__FF
+
+---

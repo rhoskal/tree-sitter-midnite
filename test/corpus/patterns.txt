@@ -1,0 +1,365 @@
+=========================
+Nested constructors, wildcard and named fields
+=========================
+
+main = match shape with
+| Geometry.Shape.Circle(radius = r) -> r
+| Pair(Some(Point(x, y = _)), _) -> x
+| Other.None -> 0
+end
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (constructor_pattern
+          constructor: (qualified_constructor
+            module: (module_identifier)
+            module: (module_identifier)
+            name: (constructor_identifier))
+          arguments: (pattern_arguments
+            (field_pattern
+              name: (identifier)
+              pattern: (identifier))))
+        body: (identifier))
+      (match_branch
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (constructor_pattern
+              constructor: (constructor_identifier)
+              arguments: (pattern_arguments
+                (constructor_pattern
+                  constructor: (constructor_identifier)
+                  arguments: (pattern_arguments
+                    (identifier)
+                    (field_pattern
+                      name: (identifier)
+                      pattern: (wildcard))))))
+            (wildcard)))
+        body: (identifier))
+      (match_branch
+        pattern: (constructor_pattern
+          constructor: (qualified_constructor
+            module: (module_identifier)
+            name: (constructor_identifier)))
+        body: (integer)))))
+
+=========================
+String prefix binds more tightly than right-associative cons
+=========================
+
+main = match args with
+| "--" <> flag :: arg :: rest -> Some(flag)
+| (("-")) <> _ :: _ -> None
+| [] -> None
+end
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (cons_pattern
+          head: (prefix_pattern
+            prefix: (string)
+            rest: (identifier))
+          tail: (cons_pattern
+            head: (identifier)
+            tail: (identifier)))
+        body: (call_expression
+          function: (constructor_identifier)
+          arguments: (arguments
+            (identifier))))
+      (match_branch
+        pattern: (cons_pattern
+          head: (prefix_pattern
+            prefix: (parenthesized_pattern
+              (parenthesized_pattern
+                (string)))
+            rest: (wildcard))
+          tail: (wildcard))
+        body: (constructor_identifier))
+      (match_branch
+        pattern: (list_pattern)
+        body: (constructor_identifier)))))
+
+=========================
+Grouping, lists and literal patterns
+=========================
+
+result = match input with
+| [0, -0x10, - 0b11] -> 1
+| ('x' :: xs) :: more -> 2
+| ["abc", "def"] -> 3
+| '\u{1F600}' -> 4
+| _ -> 0
+end
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (list_pattern
+          (integer)
+          (negative_integer_pattern
+            (integer))
+          (negative_integer_pattern
+            (integer)))
+        body: (integer))
+      (match_branch
+        pattern: (cons_pattern
+          head: (parenthesized_pattern
+            (cons_pattern
+              head: (character)
+              tail: (identifier)))
+          tail: (identifier))
+        body: (integer))
+      (match_branch
+        pattern: (list_pattern
+          (string)
+          (string))
+        body: (integer))
+      (match_branch
+        pattern: (character
+          (escape_sequence))
+        body: (integer))
+      (match_branch
+        pattern: (wildcard)
+        body: (integer)))))
+
+=========================
+Branch bodies can open their own matches
+=========================
+
+fun first(items) =
+    match items with
+    | head :: _ ->
+        match head with
+        | Some(n) -> n
+        | None -> -1
+        end
+    | [] -> 0
+    end
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (match_expression
+      subject: (identifier)
+      (match_branch
+        pattern: (cons_pattern
+          head: (identifier)
+          tail: (wildcard))
+        body: (match_expression
+          subject: (identifier)
+          (match_branch
+            pattern: (constructor_pattern
+              constructor: (constructor_identifier)
+              arguments: (pattern_arguments
+                (identifier)))
+            body: (identifier))
+          (match_branch
+            pattern: (constructor_pattern
+              constructor: (constructor_identifier))
+            body: (unary_expression
+              operand: (integer)))))
+      (match_branch
+        pattern: (list_pattern)
+        body: (integer)))))
+
+=========================
+Destructuring can start immediately after an expression
+=========================
+
+main = let pair = Pair(1, 2) Pair(a, b) = pair c = a + b Unit = step() in c
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (let_expression
+      (value_declaration
+        name: (identifier)
+        body: (call_expression
+          function: (constructor_identifier)
+          arguments: (arguments
+            (integer)
+            (integer))))
+      (pattern_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (identifier)
+            (identifier)))
+        body: (identifier))
+      (value_declaration
+        name: (identifier)
+        body: (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      (pattern_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier))
+        body: (call_expression
+          function: (identifier)
+          arguments: (arguments)))
+      body: (identifier))))
+
+=========================
+Constructor-led cons and qualified destructuring
+=========================
+
+main = let Pair(x, _) :: rest = pairs Data.User(name = n, active) = x in n
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (let_expression
+      (pattern_binding
+        pattern: (cons_pattern
+          head: (constructor_pattern
+            constructor: (constructor_identifier)
+            arguments: (pattern_arguments
+              (identifier)
+              (wildcard)))
+          tail: (identifier))
+        body: (identifier))
+      (pattern_binding
+        pattern: (constructor_pattern
+          constructor: (qualified_constructor
+            module: (module_identifier)
+            name: (constructor_identifier))
+          arguments: (pattern_arguments
+            (field_pattern
+              name: (identifier)
+              pattern: (identifier))
+            (identifier)))
+        body: (identifier))
+      body: (identifier))))
+
+=========================
+Fallible bindings with nested success patterns
+=========================
+
+fun parse(input) =
+    let
+        Result.Ok(Pair(x, Unit)) <- read(input)
+        Ok(_) <- validate(x)
+        Ok(n) <- convert(x) |> Result.map(abs)
+    in
+    Ok(n)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (let_expression
+      (fallible_binding
+        pattern: (constructor_pattern
+          constructor: (qualified_constructor
+            module: (module_identifier)
+            name: (constructor_identifier))
+          arguments: (pattern_arguments
+            (constructor_pattern
+              constructor: (constructor_identifier)
+              arguments: (pattern_arguments
+                (identifier)
+                (constructor_pattern
+                  constructor: (constructor_identifier))))))
+        body: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (identifier))))
+      (fallible_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (wildcard)))
+        body: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (identifier))))
+      (fallible_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (identifier)))
+        body: (pipe_expression
+          value: (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (identifier)))
+          call: (call_expression
+            function: (qualified_identifier
+              module: (module_identifier)
+              name: (identifier))
+            arguments: (arguments
+              (identifier)))))
+      body: (call_expression
+        function: (constructor_identifier)
+        arguments: (arguments
+          (identifier))))))
+
+=========================
+Left arrow is contextual, comparison is not a binding
+=========================
+
+main = let low = n<-1 Some(x)<-value Some(y) <- more in Some(x<-1 and low)
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    body: (let_expression
+      (value_declaration
+        name: (identifier)
+        body: (comparison_expression
+          left: (identifier)
+          right: (unary_expression
+            operand: (integer))))
+      (fallible_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (identifier)))
+        body: (identifier))
+      (fallible_binding
+        pattern: (constructor_pattern
+          constructor: (constructor_identifier)
+          arguments: (pattern_arguments
+            (identifier)))
+        body: (identifier))
+      body: (call_expression
+        function: (constructor_identifier)
+        arguments: (arguments
+          (logical_expression
+            left: (comparison_expression
+              left: (identifier)
+              right: (unary_expression
+                operand: (integer)))
+            right: (identifier)))))))

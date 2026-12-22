@@ -1,0 +1,410 @@
+=========================
+Single constructor and named data
+=========================
+
+type Meters = Meters(Float)
+type Point<a> = Point(x : a, y : a)
+
+---
+
+(source_file
+  (type_declaration
+    name: (type_identifier)
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (named_type
+          name: (type_identifier)))))
+  (type_declaration
+    name: (type_identifier)
+    parameters: (type_parameters
+      (type_variable))
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (field_declaration
+          name: (identifier)
+          type: (type_variable))
+        (field_declaration
+          name: (identifier)
+          type: (type_variable))))))
+
+=========================
+Sum types with and without an initial bar
+=========================
+
+type Color = Red | Green | Blue
+type Tree<a> =
+    | Leaf
+    | Node(Tree<a>, a, Tree<a>)
+
+---
+
+(source_file
+  (type_declaration
+    name: (type_identifier)
+    (constructor_declaration
+      name: (constructor_identifier))
+    (constructor_declaration
+      name: (constructor_identifier))
+    (constructor_declaration
+      name: (constructor_identifier)))
+  (type_declaration
+    name: (type_identifier)
+    parameters: (type_parameters
+      (type_variable))
+    (constructor_declaration
+      name: (constructor_identifier))
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (type_variable)))
+        (type_variable)
+        (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (type_variable)))))))
+
+=========================
+Closing type angles can touch each other and equals
+=========================
+
+type Rows<k,v>= Rows(List<Pair<k, Option<v>>>)
+items : List<List<Shapes.Box<Int>>>= []
+flags : List<Bool>= [n>=-1]
+
+---
+
+(source_file
+  (type_declaration
+    name: (type_identifier)
+    parameters: (type_parameters
+      (type_variable)
+      (type_variable))
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (named_type
+              name: (type_identifier)
+              arguments: (type_arguments
+                (type_variable)
+                (named_type
+                  name: (type_identifier)
+                  arguments: (type_arguments
+                    (type_variable))))))))))
+  (value_declaration
+    name: (identifier)
+    type: (named_type
+      name: (type_identifier)
+      arguments: (type_arguments
+        (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (named_type
+              module: (module_identifier)
+              name: (type_identifier)
+              arguments: (type_arguments
+                (named_type
+                  name: (type_identifier))))))))
+    body: (list_expression))
+  (value_declaration
+    name: (identifier)
+    type: (named_type
+      name: (type_identifier)
+      arguments: (type_arguments
+        (named_type
+          name: (type_identifier))))
+    body: (list_expression
+      (comparison_expression
+        left: (identifier)
+        right: (unary_expression
+          operand: (integer))))))
+
+=========================
+Named and positional constructor types include callbacks
+=========================
+
+type Events<a> = Events(on_next : (a) -> Bool, done : () -> Unit)
+type Code<a,b> = Code((a, Int) -> b, (b) -> a, a)
+
+---
+
+(source_file
+  (type_declaration
+    name: (type_identifier)
+    parameters: (type_parameters
+      (type_variable))
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (field_declaration
+          name: (identifier)
+          type: (function_type
+            parameters: (parameter_types
+              (type_variable))
+            return_type: (named_type
+              name: (type_identifier))))
+        (field_declaration
+          name: (identifier)
+          type: (function_type
+            parameters: (parameter_types)
+            return_type: (named_type
+              name: (type_identifier)))))))
+  (type_declaration
+    name: (type_identifier)
+    parameters: (type_parameters
+      (type_variable)
+      (type_variable))
+    (constructor_declaration
+      name: (constructor_identifier)
+      fields: (constructor_fields
+        (function_type
+          parameters: (parameter_types
+            (type_variable)
+            (named_type
+              name: (type_identifier)))
+          return_type: (type_variable))
+        (function_type
+          parameters: (parameter_types
+            (type_variable))
+          return_type: (type_variable))
+        (type_variable)))))
+
+=========================
+Function types group to the right
+=========================
+
+apply : ((a) uses e -> b, a) uses e -> () -> b = run
+identity : (Int) -> Int = (get())
+
+---
+
+(source_file
+  (value_declaration
+    name: (identifier)
+    type: (function_type
+      parameters: (parameter_types
+        (function_type
+          parameters: (parameter_types
+            (type_variable))
+          uses: (uses_clause
+            (effect_variable))
+          return_type: (type_variable))
+        (type_variable))
+      uses: (uses_clause
+        (effect_variable))
+      return_type: (function_type
+        parameters: (parameter_types)
+        return_type: (type_variable)))
+    body: (identifier))
+  (value_declaration
+    name: (identifier)
+    type: (function_type
+      parameters: (parameter_types
+        (named_type
+          name: (type_identifier)))
+      return_type: (named_type
+        name: (type_identifier)))
+    body: (parenthesized_expression
+      (call_expression
+        function: (identifier)
+        arguments: (arguments)))))
+
+=========================
+Optional parameter and result annotations
+=========================
+
+fun zero() = 0
+fun select(first, _ : Int, _, ~low : Int, ~high) : Int = first
+fun keep?(item : Option<Int>, ~value) = item == Some(value)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters)
+    body: (integer))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier))
+      (parameter
+        name: (wildcard)
+        type: (named_type
+          name: (type_identifier)))
+      (parameter
+        name: (wildcard))
+      (named_parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier)))
+      (named_parameter
+        name: (identifier)))
+    return_type: (named_type
+      name: (type_identifier))
+    body: (identifier))
+  (function_declaration
+    name: (predicate_identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (named_type
+              name: (type_identifier)))))
+      (named_parameter
+        name: (identifier)))
+    body: (comparison_expression
+      left: (identifier)
+      right: (call_expression
+        function: (constructor_identifier)
+        arguments: (arguments
+          (identifier))))))
+
+=========================
+Anonymous functions and immediately invoked closures
+=========================
+
+fun adder(amount) = fn (n : Int) -> n + amount
+main = (fn (x, _) -> fn () -> x)(3, True)()
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (lambda_expression
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (named_type
+            name: (type_identifier))))
+      body: (binary_expression
+        left: (identifier)
+        right: (identifier))))
+  (value_declaration
+    name: (identifier)
+    body: (call_expression
+      function: (call_expression
+        function: (parenthesized_expression
+          (lambda_expression
+            parameters: (parameters
+              (parameter
+                name: (identifier))
+              (parameter
+                name: (wildcard)))
+            body: (lambda_expression
+              parameters: (parameters)
+              body: (identifier))))
+        arguments: (arguments
+          (integer)
+          (constructor_identifier)))
+      arguments: (arguments))))
+
+=========================
+Local declarations share syntax with top level declarations
+=========================
+
+fun squares(x) =
+    let
+        fun square(n : Int) : Int = n * n
+        answer : Int = square(x)
+        fun add(y) = let a = answer in a + y
+    in
+    add(1)
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)))
+    body: (let_expression
+      (function_declaration
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            name: (identifier)
+            type: (named_type
+              name: (type_identifier))))
+        return_type: (named_type
+          name: (type_identifier))
+        body: (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      (value_declaration
+        name: (identifier)
+        type: (named_type
+          name: (type_identifier))
+        body: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (identifier))))
+      (function_declaration
+        name: (identifier)
+        parameters: (parameters
+          (parameter
+            name: (identifier)))
+        body: (let_expression
+          (value_declaration
+            name: (identifier)
+            body: (identifier))
+          body: (binary_expression
+            left: (identifier)
+            right: (identifier))))
+      body: (call_expression
+        function: (identifier)
+        arguments: (arguments
+          (integer))))))
+
+=========================
+Comments are extras even inside type and argument lists
+=========================
+
+## Creates a box.
+fun box(x # input
+    : List<# contents
+    Int>) : Box =
+    Box(
+        value = x # tail
+    )
+
+---
+
+(source_file
+  (doc_comment)
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        (comment)
+        type: (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (comment)
+            (named_type
+              name: (type_identifier))))))
+    return_type: (named_type
+      name: (type_identifier))
+    body: (call_expression
+      function: (constructor_identifier)
+      arguments: (arguments
+        (field_argument
+          name: (identifier)
+          value: (identifier))
+        (comment)))))

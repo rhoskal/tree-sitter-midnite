@@ -1,0 +1,16 @@
+{
+  "name": "tree-sitter-midnite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fmt": "oxfmt --write \"**/*.js\" package.json",
+    "fmt:check": "oxfmt --check \"**/*.js\" package.json",
+    "typecheck": "tsc --noEmit --allowJs --checkJs --strict grammar.js"
+  },
+  "devDependencies": {
+    "oxfmt": "0.83.0",
+    "tree-sitter-cli": "0.27.1",
+    "typescript": "7.1.2"
+  },
+  "packageManager": "pnpm@12.9.0"
+}
