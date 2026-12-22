@@ -4,7 +4,8 @@ A standalone Tree-sitter grammar for [Midnite](https://github.com/rhoskal/midnit
 (`.nite`, scope `source.midnite`). The generated C parser exports
 `tree_sitter_midnite` (ABI 15). Consumers need `src/parser.c` and the headers
 under `src/`, not Node, the Midnite compiler, or an external scanner.
-[queries/highlights.scm](queries/highlights.scm) uses standard Tree-sitter captures.
+[Highlighting](queries/highlights.scm) and [code navigation](queries/tags.scm)
+queries are reusable independently of any editor.
 
 ## Develop
 
@@ -18,18 +19,31 @@ pnpm install --frozen-lockfile
 just fmt               # format JavaScript with oxfmt
 just generate          # after editing grammar.js
 just build             # regenerate and compile a native parser
-just check             # formatting, types, generated files, corpus and highlights
+just check             # formatting, types, generated files, corpus, highlights and tags
 just fuzz              # incremental edits and undo
 just parse --cst test/highlight/values.nite
 just highlight test/highlight/names.nite
+just tags test/tags/names.nite
 ```
 
 Edit [grammar.js](grammar.js), not `src/`. Commit the regenerated `src/` with
 syntax changes so consumers such as `zed-midnite` can build from a Git revision.
-Add cases under `test/corpus/` (including recovery trees for incomplete edits)
-and capture assertions under `test/highlight/`. `just test -i 'pattern'` filters
-corpus cases. Keep the `tree-sitter-cli` dev dependency at the same version as
-the Nix CLI so its DSL types match the generator.
+Keep `tree-sitter-cli` at the same version as the Nix CLI so the DSL types match.
+
+Group valid cases by syntax in `test/corpus/`, e.g. `types.txt`, `names.txt` or
+`comments.txt`. Use `invalid.txt` for expected errors and `recovery.txt` when the
+remaining tree matters. `just test -i 'pattern'` filters corpus cases. Capture
+assertions live in `test/highlight/` and `test/tags/`.
+
+## Code navigation
+
+`just tags path/to/File.nite` runs `tree-sitter tags` with this checkout, without
+changing your CLI configuration. Tags include modules, top-level values, named
+functions (including operations and local helpers), types, constructors, effects
+and constraints (interfaces). Adjacent `##` comments supply documentation.
+Qualified calls index the final name, not the module prefix. These are syntactic
+references, not name resolution: for example, passing `ready?` as a value is a
+function reference, but an ordinary variable is ambiguous.
 
 ## Check against Midnite
 
@@ -42,7 +56,7 @@ literal ranges, multiline string margins and semantic checks belong to Midnite.
 With a sibling `../midnite` checkout, run:
 
 ```sh
-just real              # stdlib, Library, Support, timer and selected CLI apps
+just real              # parse and tag stdlib, Library, Support, timer and CLI apps
 just compare           # all stdlib/test sources accepted by midnite fmt --stdin
 ```
 

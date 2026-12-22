@@ -178,35 +178,3 @@ end
       (match_branch
         pattern: (wildcard)
         body: (constructor_identifier)))))
-
-=========================
-Exactly two hashes document a declaration
-=========================
-
-# plain
-### heading
-####
-#
-## Summary.
-##
-## ```
-## value == "#"
-## ```
-value = "#" # after code
-
----
-
-(source_file
-  (comment)
-  (comment)
-  (comment)
-  (comment)
-  (doc_comment)
-  (doc_comment)
-  (doc_comment)
-  (doc_comment)
-  (doc_comment)
-  (value_declaration
-    name: (identifier)
-    body: (string))
-  (comment))

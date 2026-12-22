@@ -1,0 +1,69 @@
+=========================
+Exactly two hashes document a declaration
+=========================
+
+# plain
+### heading
+####
+#
+## Summary.
+##
+## ```
+## value == "#"
+## ```
+value = "#" # after code
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (doc_comment)
+  (value_declaration
+    name: (identifier)
+    body: (string))
+  (comment))
+
+=========================
+Comments are extras even inside type and argument lists
+=========================
+
+## Creates a box.
+fun box(x # input
+    : List<# contents
+    Int>) : Box =
+    Box(
+        value = x # tail
+    )
+
+---
+
+(source_file
+  (doc_comment)
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        (comment)
+        type: (named_type
+          name: (type_identifier)
+          arguments: (type_arguments
+            (comment)
+            (named_type
+              name: (type_identifier))))))
+    return_type: (named_type
+      name: (type_identifier))
+    body: (call_expression
+      function: (constructor_identifier)
+      arguments: (arguments
+        (field_argument
+          name: (identifier)
+          value: (identifier))
+        (comment)))))

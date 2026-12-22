@@ -1,0 +1,55 @@
+foreign effect Concurrent
+#              ^^^^^^^^^^ definition.effect
+
+foreign fun ready?() uses Concurrent : Bool
+#           ^^^^^^ definition.function
+#                         ^^^^^^^^^^ reference.effect
+#                                      ^^^^ reference.type
+
+## Display a value.
+constraint Display<a> =
+#          ^^^^^^^ definition.interface
+    fun display(value : a) : String
+#       ^^^^^^^ definition.function
+#                            ^^^^^^ reference.type
+end
+
+implement Text.Display for Int = render
+#              ^^^^^^^ reference.implementation
+#                          ^^^ reference.type
+#                                ^^^^^^ reference.function
+
+fun render(n) = Int.to_string(n)
+#   ^^^^^^ definition.function
+#                   ^^^^^^^^^ reference.call
+
+effect Clock =
+#      ^^^^^ definition.effect
+    ## Read the clock.
+    fun now() : Int
+#       ^^^ definition.function
+#               ^^^ reference.type
+    fun late?(t : Int) : Bool
+#       ^^^^^ definition.function
+#                 ^^^ reference.type
+#                        ^^^^ reference.type
+end
+
+fun run(f : () uses e -> a) uses e
+#   ^^^ definition.function
+    where a : Text.Display, e fits (Time.Clock) =
+#                  ^^^^^^^ reference.interface
+#                                        ^^^^^ reference.effect
+    handle f() with
+#          ^ reference.call
+    | Time.now() -> 42
+#          ^^^ reference.function
+    | late?(t) -> ready?()
+#     ^^^^^ reference.function
+#                 ^^^^^^ reference.call
+    end
+
+ok = Time.late?(now())
+# <- definition.constant
+#         ^^^^^ reference.call
+#               ^^^ reference.call
