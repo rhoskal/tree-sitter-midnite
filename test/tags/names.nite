@@ -1,0 +1,59 @@
+## Drawing tools.
+module Demo.Drawing exposing (Point(..), origin, move, missing?)
+#      ^^^^^^^^^^^^ definition.module
+
+import Geometry.Shapes as S
+#      ^^^^^^^^^^^^^^^ reference.module
+
+## A position.
+type Point<a> = Point(x : a, y : a)
+#    ^^^^^ definition.type
+#               ^^^^^ definition.constructor
+
+type Status = Here | Missing
+#    ^^^^^^ definition.type
+#             ^^^^ definition.constructor
+#                    ^^^^^^^ definition.constructor
+
+## The default position.
+## Both coordinates are zero.
+origin : Point<Int> = Point(x = 0, y = 0)
+# <- definition.constant
+#        ^^^^^ reference.type
+#              ^^^ reference.type
+#                     ^^^^^ reference.constructor
+
+fun move(p : S.Point<Int>) = S.Point(..p, x = p.x + 1)
+#   ^^^^ definition.function
+#              ^^^^^ reference.type
+#                    ^^^ reference.type
+#                              ^^^^^ reference.constructor
+
+fun missing?(item) =
+#   ^^^^^^^^ definition.function
+    let
+        fun check?(value) = value == Missing
+#           ^^^^^^ definition.function
+#                                    ^^^^^^^ reference.constructor
+        answer = check?(item)
+#                ^^^^^^ reference.call
+    in
+    answer
+
+fun draw(shape) =
+#   ^^^^ definition.function
+    match shape with
+    | S.Dot(p) -> p.render()
+#       ^^^ reference.constructor
+#                   ^^^^^^ reference.call
+    | S.Absent -> (fallback)()
+#       ^^^^^^ reference.constructor
+#                  ^^^^^^^^ reference.call
+    end
+
+selected = items |> List.filter(missing?) |> List.filter(S.visible?)
+# <- definition.constant
+#                        ^^^^^^ reference.call
+#                               ^^^^^^^^ reference.function
+#                                                 ^^^^^^ reference.call
+#                                                          ^^^^^^^^ reference.function

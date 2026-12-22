@@ -20,7 +20,7 @@ generate:
 build: generate
     tree-sitter build
 
-# Run the corpus and highlight assertions, optionally filtering with -i
+# Run the corpus, highlight and tag assertions, optionally filtering with -i
 test *args:
     tree-sitter test --rebuild "$@"
 
@@ -35,7 +35,7 @@ check-generated:
 
 # Standalone checks; no compiler checkout needed
 check: check-js check-generated test
-    tree-sitter parse --quiet test/highlight/*.nite
+    tree-sitter parse --quiet test/highlight/*.nite test/tags/*.nite
     tree-sitter highlight --check test/highlight/*.nite > /dev/null
 
 # Exercise incremental edits and undo on corpus fixtures
@@ -50,7 +50,19 @@ parse *args:
 highlight *args:
     tree-sitter highlight --scope source.midnite "$@"
 
-# Check known-valid compiler sources, including nested tests and CLI applications
+# List definitions and references with their source positions and documentation
+tags *args:
+    #!/usr/bin/env sh
+    set -eu
+    # CLI 0.27's `tags` only searches configured parser directories. Discover
+    # this checkout alone, regardless of its name or the user's CLI config.
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    ln -s "$PWD" "$tmp/tree-sitter-midnite"
+    printf '{"parser-directories":["%s"]}\n' "$tmp" > "$tmp/config.json"
+    tree-sitter tags --config-path "$tmp/config.json" --scope source.midnite "$@"
+
+# Parse and tag known-valid compiler sources, including nested tests and CLI apps
 real root="../midnite":
     #!/usr/bin/env sh
     set -eu
@@ -65,6 +77,7 @@ real root="../midnite":
             exit 1
         fi
         tree-sitter parse --quiet --stat --paths "$files" || status=1
+        just tags --quiet --paths "$files" || status=1
     done
     exit "$status"
 
