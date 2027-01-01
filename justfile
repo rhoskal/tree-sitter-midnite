@@ -12,9 +12,10 @@ check-js:
     pnpm run fmt:check
     pnpm run typecheck
 
-# Regenerate src/ (include it with grammar changes)
+# Regenerate both parsers (include them with grammar changes)
 generate:
     tree-sitter generate --abi 15
+    tree-sitter generate --abi 15 --output doc/src doc/grammar.js
 
 # Build a native parser for the current platform
 build: generate
@@ -32,6 +33,8 @@ check-generated:
     trap 'rm -rf "$tmp"' EXIT
     tree-sitter generate --abi 15 --output "$tmp"
     diff -qr src "$tmp"
+    tree-sitter generate --abi 15 --output "$tmp/doc" doc/grammar.js
+    diff -qr doc/src "$tmp/doc"
 
 # Exercise folding in headless Neovim with an isolated runtime
 test-folds:
@@ -47,11 +50,22 @@ test-folds:
 # Standalone checks; no compiler checkout needed
 check: check-js check-generated test test-folds
     tree-sitter parse --quiet test/highlight/*.nite test/tags/*.nite
-    tree-sitter highlight --check test/highlight/*.nite > /dev/null
+    tree-sitter parse -p doc --quiet test/highlight/*.nitedoc
+    tree-sitter highlight --check test/highlight/*.nite test/highlight/*.nitedoc > /dev/null
 
 # Exercise incremental edits and undo on corpus fixtures
 fuzz *args:
     tree-sitter fuzz "$@"
+
+# Fuzz the snippet fixtures in the shared corpus (with -p doc the CLI
+# would look for a second corpus under doc/test/).
+fuzz-doc *args:
+    #!/usr/bin/env sh
+    set -eu
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    tree-sitter build -o "$tmp/midnite_doc.so" doc
+    tree-sitter fuzz --lib-path "$tmp/midnite_doc.so" -i 'corpus - documentation - ' "$@"
 
 # Show a syntax tree for files or stdin (try --cst for punctuation)
 parse *args:

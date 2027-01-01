@@ -14,6 +14,10 @@
 /midnite.so
 /midnite.dll
 /midnite.wasm
+/doc/midnite_doc.dylib
+/doc/midnite_doc.so
+/doc/midnite_doc.dll
+/doc/midnite_doc.wasm
 /log.html
 
 # Misc

@@ -1,0 +1,329 @@
+=========================
+A block can contain adjacent examples including parentheses and negation
+:language(midnite_doc)
+=========================
+
+List.empty?([])
+(not False) == True
+-1 == -1
+
+---
+
+(source_file
+  (examples
+    (call_expression
+      (qualified_identifier
+        (module_identifier)
+        (predicate_identifier))
+      (arguments
+        (list_expression)))
+    (comparison_expression
+      (parenthesized_expression
+        (unary_expression
+          (constructor_identifier)))
+      (constructor_identifier))
+    (comparison_expression
+      (unary_expression
+        (integer))
+      (unary_expression
+        (integer)))))
+
+=========================
+Indentation continues an example across blank lines
+:language(midnite_doc)
+=========================
+
+List.map([1], fn (n) -> n + 1)
+  |> List.first()
+
+  == Some(2)
+List.first([]) == None
+
+---
+
+(source_file
+  (examples
+    (comparison_expression
+      (pipe_expression
+        (call_expression
+          (qualified_identifier
+            (module_identifier)
+            (identifier))
+          (arguments
+            (list_expression
+              (integer))
+            (lambda_expression
+              (parameters
+                (parameter
+                  (identifier)))
+              (binary_expression
+                (identifier)
+                (integer)))))
+        (call_expression
+          (qualified_identifier
+            (module_identifier)
+            (identifier))
+          (arguments)))
+      (call_expression
+        (constructor_identifier)
+        (arguments
+          (integer))))
+    (comparison_expression
+      (call_expression
+        (qualified_identifier
+          (module_identifier)
+          (identifier))
+        (arguments
+          (list_expression)))
+      (constructor_identifier))))
+
+=========================
+Local declarations inside a multiline example
+:language(midnite_doc)
+=========================
+
+(let
+   fun totals(groups : List<List<a>>) : List<a> where a : List.Summable =
+       List.map(groups, List.sum)
+ in totals([[1.25, 2], [], [3.75]])) == [3.25, 0, 3.75]
+
+---
+
+(source_file
+  (examples
+    (comparison_expression
+      (parenthesized_expression
+        (let_expression
+          (function_declaration
+            (identifier)
+            (parameters
+              (parameter
+                (identifier)
+                (named_type
+                  (type_identifier)
+                  (type_arguments
+                    (named_type
+                      (type_identifier)
+                      (type_arguments
+                        (type_variable)))))))
+            (named_type
+              (type_identifier)
+              (type_arguments
+                (type_variable)))
+            (where_clause
+              (type_constraint
+                (type_variable)
+                (constraint_name
+                  (module_identifier)
+                  (constraint_identifier))))
+            (call_expression
+              (qualified_identifier
+                (module_identifier)
+                (identifier))
+              (arguments
+                (identifier)
+                (qualified_identifier
+                  (module_identifier)
+                  (identifier)))))
+          (call_expression
+            (identifier)
+            (arguments
+              (list_expression
+                (list_expression
+                  (decimal)
+                  (integer))
+                (list_expression)
+                (list_expression
+                  (decimal)))))))
+      (list_expression
+        (decimal)
+        (integer)
+        (decimal)))))
+
+=========================
+A signature has types, requirements and constraints but no body
+:language(midnite_doc)
+=========================
+
+fun ready?(n : a, ~read : () uses e -> a) uses e : Bool where a : Eq, e fits (Clock)
+
+---
+
+(source_file
+  (function_signature
+    (predicate_identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_variable))
+      (named_parameter
+        (identifier)
+        (function_type
+          (parameter_types)
+          (uses_clause
+            (effect_variable))
+          (type_variable))))
+    (uses_clause
+      (effect_variable))
+    (named_type
+      (type_identifier))
+    (where_clause
+      (type_constraint
+        (type_variable)
+        (constraint_name
+          (constraint_identifier)))
+      (effect_bound
+        (effect_variable)
+        (effect_name
+          (effect_identifier))))))
+
+=========================
+Public views can hide constructors and implementation providers
+:language(midnite_doc)
+=========================
+
+type Date
+implement Eq for Date
+implement Comparable for Date
+
+---
+
+(source_file
+  (type_declaration
+    (type_identifier))
+  (implementation_declaration
+    (constraint_name
+      (constraint_identifier))
+    (named_type
+      (type_identifier)))
+  (implementation_declaration
+    (constraint_name
+      (constraint_identifier))
+    (named_type
+      (type_identifier))))
+
+=========================
+Module name without an exposing list
+:language(midnite_doc)
+=========================
+
+module Json.Decode
+
+---
+
+(source_file
+  (module_declaration
+    (module_name
+      (module_identifier)
+      (module_identifier))))
+
+=========================
+Constructor signature
+:language(midnite_doc)
+=========================
+
+Some : (a) -> Option<a>
+
+---
+
+(source_file
+  (value_declaration
+    (constructor_identifier)
+    (function_type
+      (parameter_types
+        (type_variable))
+      (named_type
+        (type_identifier)
+        (type_arguments
+          (type_variable))))))
+
+=========================
+Contextual words in examples
+:language(midnite_doc)
+=========================
+
+effect?(constraint) == foreign(implement)
+
+---
+
+(source_file
+  (examples
+    (comparison_expression
+      (call_expression
+        (predicate_identifier)
+        (arguments
+          (identifier)))
+      (call_expression
+        (identifier)
+        (arguments
+          (identifier))))))
+
+=========================
+Continued strings preserve hashes and blank lines
+:language(midnite_doc)
+=========================
+
+String.length(
+  """
+  # text
+
+  """) == 7
+
+---
+
+(source_file
+  (examples
+    (comparison_expression
+      (call_expression
+        (qualified_identifier
+          (module_identifier)
+          (identifier))
+        (arguments
+          (multiline_string)))
+      (integer))))
+
+=========================
+An expression on its own is not a program
+:language(midnite)
+:error
+=========================
+
+List.empty?([])
+
+---
+
+
+
+=========================
+A function still needs a body in a source file
+:language(midnite)
+:error
+=========================
+
+fun round(n : Dec, ~places : Int, ~mode : Rounding) : Dec
+
+---
+
+
+
+=========================
+No example boundaries inside source files
+:language(midnite)
+=========================
+
+value
+= f
+(1)
+-1
+
+---
+
+(source_file
+  (value_declaration
+    (identifier)
+    (binary_expression
+      (call_expression
+        (identifier)
+        (arguments
+          (integer)))
+      (integer))))

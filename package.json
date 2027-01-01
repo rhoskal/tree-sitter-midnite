@@ -5,7 +5,7 @@
   "scripts": {
     "fmt": "oxfmt --write \"**/*.js\" package.json",
     "fmt:check": "oxfmt --check \"**/*.js\" package.json",
-    "typecheck": "tsc --noEmit --allowJs --checkJs --strict grammar.js"
+    "typecheck": "tsc --noEmit --allowJs --checkJs --strict grammar.js doc/grammar.js"
   },
   "devDependencies": {
     "oxfmt": "0.83.0",
