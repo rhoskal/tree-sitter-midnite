@@ -1,4 +1,4 @@
-module Demo.Drawing exposing (Point(..), empty?)
+module Demo.Drawing exposing (Point(..), empty?, move, main)
 # <- keyword
 #      ^^^^ module
 #          ^ punctuation.delimiter
@@ -6,13 +6,19 @@ module Demo.Drawing exposing (Point(..), empty?)
 #                   ^^^^^^^^ keyword
 #                             ^^^^^ type
 #                                   ^^ operator
-#                                        ^^^^^^ function
+#                                        ^^^^^^ variable
+#                                                ^^^^ variable
+#                                                      ^^^^ variable
 
-import App.Shape as S
+import App.Shape as S exposing (Shape(..), draw, visible?)
 # <- keyword
 #          ^^^^^ module
 #                ^^ keyword
 #                   ^ module
+#                     ^^^^^^^^ keyword
+#                               ^^^^^ type
+#                                          ^^^^ variable
+#                                                ^^^^^^^^ variable
 
 type Point<a> = Point(x : a, y : a)
 # <- keyword
@@ -40,6 +46,7 @@ fun empty?(points : List<Point<Int>>, ~limit : Int) =
 #                       ^^ operator
 
 fun move(p, y) = Point(..p, x = S.origin.x, y)
+#   ^^^^ function
 #                ^^^^^ constructor
 #                      ^^ operator
 #                        ^ variable
@@ -48,6 +55,10 @@ fun move(p, y) = Point(..p, x = S.origin.x, y)
 #                                 ^^^^^^ variable
 #                                        ^ property
 #                                           ^ property
+
+checks = visible? :: [S.visible?]
+#        ^^^^^^^^ function
+#                       ^^^^^^^^ function
 
 main = S.points |> List.filter(empty?) |> empty?(~limit = 0)
 # <- constant
