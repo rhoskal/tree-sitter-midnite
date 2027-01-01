@@ -904,6 +904,11 @@
     }
   },
   {
+    "type": "constraint_identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "constraint_name",
     "named": true,
     "fields": {
@@ -973,6 +978,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "constructor_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "constructor_pattern",
@@ -1059,6 +1069,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "effect_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "effect_name",
@@ -2022,6 +2037,11 @@
     }
   },
   {
+    "type": "module_identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "module_name",
     "named": true,
     "fields": {},
@@ -2564,6 +2584,10 @@
           "named": true
         },
         {
+          "type": "named_type",
+          "named": true
+        },
+        {
           "type": "type_declaration",
           "named": true
         },
@@ -2665,6 +2689,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "type_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "type_parameters",
@@ -3052,6 +3081,18 @@
     "named": false
   },
   {
+    "type": "Dec",
+    "named": false
+  },
+  {
+    "type": "Float",
+    "named": false
+  },
+  {
+    "type": "Int",
+    "named": false
+  },
+  {
     "type": "[",
     "named": false
   },
@@ -3081,14 +3122,6 @@
     "named": false
   },
   {
-    "type": "constraint_identifier",
-    "named": true
-  },
-  {
-    "type": "constructor_identifier",
-    "named": true
-  },
-  {
     "type": "decimal",
     "named": true
   },
@@ -3104,10 +3137,6 @@
   {
     "type": "effect",
     "named": false
-  },
-  {
-    "type": "effect_identifier",
-    "named": true
   },
   {
     "type": "effect_variable",
@@ -3198,10 +3227,6 @@
     "named": false
   },
   {
-    "type": "module_identifier",
-    "named": true
-  },
-  {
     "type": "not",
     "named": false
   },
@@ -3216,10 +3241,6 @@
   {
     "type": "type",
     "named": false
-  },
-  {
-    "type": "type_identifier",
-    "named": true
   },
   {
     "type": "type_variable",

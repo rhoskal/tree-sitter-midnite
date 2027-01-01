@@ -12,8 +12,9 @@ uses Neovim's `@fold` capture.
 
 Use `tree_sitter_midnite_doc` (`doc/src/`, scope `source.midnite.doc`) for
 Markdown fences labelled `midnite doc` by `midnite lsp`. A fence contains a
-signature without a body, like `fun abs(n : Dec) : Dec`, or a block of
-examples. Each example starts on a new line; an indented line continues it.
+signature without a body, like `fun abs(n : Dec) : Dec`, the inferred type of
+a numeric literal, or a block of examples. Each example starts on a new line;
+an indented line continues it.
 
 [The snippet grammar](doc/grammar.js) inherits Midnite's expressions and
 uses the same highlight query. Keep using `tree_sitter_midnite` for `.nite`

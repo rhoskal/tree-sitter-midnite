@@ -218,6 +218,39 @@ module Json.Decode
       (module_identifier))))
 
 =========================
+A literal hover reports the inferred type
+:language(midnite_doc)
+=========================
+
+Int
+
+---
+
+(source_file
+  (named_type
+    (type_identifier)))
+
+=========================
+A numeric name does not preclude a second example
+:language(midnite_doc)
+=========================
+
+Dec
+Float.finite?(1f64)
+
+---
+
+(source_file
+  (examples
+    (constructor_identifier)
+    (call_expression
+      (qualified_identifier
+        (module_identifier)
+        (predicate_identifier))
+      (arguments
+        (float)))))
+
+=========================
 Constructor signature
 :language(midnite_doc)
 =========================

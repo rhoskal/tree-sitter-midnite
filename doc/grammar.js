@@ -2,15 +2,19 @@
 // @ts-check
 import midnite, { contextualNames, signature } from "../grammar.js";
 
-// A fence from the editor contains either one public signature or a block
-// of examples. Neither is a program; only this grammar has layout rules.
+const numberTypes = ["Int", "Dec", "Float"];
+
+// A fence from the editor contains a signature, a numeric literal's type
+// or a block of examples. Only this grammar has layout rules.
 export default grammar(midnite, {
   name: "midnite_doc",
   extras: ($) => [/[ \t\r]/, $._line_break, $.doc_comment, $.comment],
+  conflicts: ($, rules) => [...rules, [$._literal_type, $._upper]],
   rules: {
     source_file: ($) =>
       choice(
         $.examples,
+        seq(alias($._literal_type, $.named_type), optional($._break)),
         $.module_declaration,
         $.import_declaration,
         $.foreign_effect_declaration,
@@ -30,6 +34,12 @@ export default grammar(midnite, {
     examples: ($) => seq($.expression, repeat(seq($._break, $.expression)), optional($._break)),
     _break: (_) => token(prec(-1, /\n(\r?\n)*/)),
     _line_break: (_) => token(prec(-1, /\n(\r?\n)*[ \t]*/)),
+
+    // Prefer a type only when it's the whole hover. A name like Dec can
+    // also start a qualified call or be the first of several examples.
+    _upper: (_) => choice(midnite.grammar.rules._upper, ...numberTypes),
+    _literal_type: ($) =>
+      prec.dynamic(1, field("name", alias(choice(...numberTypes), $.type_identifier))),
 
     // Declaration keywords can also begin calls in a block of examples.
     _value_name: ($) =>

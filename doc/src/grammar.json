@@ -12,6 +12,32 @@
           "name": "examples"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_literal_type"
+              },
+              "named": true,
+              "value": "named_type"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_break"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "module_declaration"
         },
@@ -4310,8 +4336,25 @@
       "value": "_"
     },
     "_upper": {
-      "type": "PATTERN",
-      "value": "[A-Z][a-zA-Z0-9_]*"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PATTERN",
+          "value": "[A-Z][a-zA-Z0-9_]*"
+        },
+        {
+          "type": "STRING",
+          "value": "Int"
+        },
+        {
+          "type": "STRING",
+          "value": "Dec"
+        },
+        {
+          "type": "STRING",
+          "value": "Float"
+        }
+      ]
     },
     "_next_upper": {
       "type": "IMMEDIATE_TOKEN",
@@ -5126,6 +5169,36 @@
         }
       }
     },
+    "_literal_type": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "FIELD",
+        "name": "name",
+        "content": {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "Int"
+              },
+              {
+                "type": "STRING",
+                "value": "Dec"
+              },
+              {
+                "type": "STRING",
+                "value": "Float"
+              }
+            ]
+          },
+          "named": true,
+          "value": "type_identifier"
+        }
+      }
+    },
     "_value_signature": {
       "type": "SEQ",
       "members": [
@@ -5200,6 +5273,10 @@
     [
       "_operand",
       "_grouped_constructor"
+    ],
+    [
+      "_literal_type",
+      "_upper"
     ]
   ],
   "precedences": [],
