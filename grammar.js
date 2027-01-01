@@ -21,6 +21,7 @@ const upper = /[A-Z][a-zA-Z0-9_]*/;
 const lower = /[a-z][a-zA-Z0-9_]*/;
 const privateName = /_[a-zA-Z0-9_]+/;
 const digits = /[0-9](_?[0-9])*/;
+const decimal = seq(digits, ".", digits, optional(/e-?[0-9]+/));
 const dot = token.immediate(".");
 
 export default grammar({
@@ -330,18 +331,15 @@ export default grammar({
       choice(
         binary($._operand, choice("::", "++"), PREC.list, prec.right),
         binary($._operand, "<>", PREC.concat, prec.right),
-        binary($._operand, choice("+", "-", "+.", "-."), PREC.add),
-        binary($._operand, choice("*", "div", "mod", "*.", "/."), PREC.multiply),
-        binary($._operand, choice("^", "^."), PREC.power, prec.right),
+        binary($._operand, choice("+", "-"), PREC.add),
+        binary($._operand, choice("*", "/", "div", "mod"), PREC.multiply),
+        binary($._operand, "^", PREC.power, prec.right),
       ),
 
     unary_expression: ($) =>
       choice(
         prec.right(PREC.not, seq(field("operator", "not"), field("operand", $._comparison))),
-        prec.right(
-          PREC.negate,
-          seq(field("operator", choice("-", "-.")), field("operand", $._operand)),
-        ),
+        prec.right(PREC.negate, seq(field("operator", "-"), field("operand", $._operand))),
       ),
 
     _primary: ($) =>
@@ -349,6 +347,7 @@ export default grammar({
         $._value_name,
         $.qualified_identifier,
         $.integer,
+        $.decimal,
         $.float,
         $.string,
         $.multiline_string,
@@ -541,7 +540,8 @@ export default grammar({
       token(
         choice(digits, /0b[01](_?[01])*/, /0o[0-7](_?[0-7])*/, /0x[0-9a-fA-F](_?[0-9a-fA-F])*/),
       ),
-    float: (_) => token(seq(digits, ".", digits, optional(/e-?[0-9]+/))),
+    decimal: (_) => token(decimal),
+    float: (_) => token(seq(choice(digits, decimal), "f64")),
 
     string: ($) =>
       seq('"', stringBody(/[^"\\$#{\x00-\x1f\x7f]/, $.escape_sequence), token.immediate('"')),

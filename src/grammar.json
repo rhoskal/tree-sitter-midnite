@@ -2561,14 +2561,6 @@
                     {
                       "type": "STRING",
                       "value": "-"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "+."
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "-."
                     }
                   ]
                 }
@@ -2610,19 +2602,15 @@
                     },
                     {
                       "type": "STRING",
+                      "value": "/"
+                    },
+                    {
+                      "type": "STRING",
                       "value": "div"
                     },
                     {
                       "type": "STRING",
                       "value": "mod"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "*."
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "/."
                     }
                   ]
                 }
@@ -2656,17 +2644,8 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "^"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "^."
-                    }
-                  ]
+                  "type": "STRING",
+                  "value": "^"
                 }
               },
               {
@@ -2720,17 +2699,8 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "-"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "-."
-                    }
-                  ]
+                  "type": "STRING",
+                  "value": "-"
                 }
               },
               {
@@ -2760,6 +2730,10 @@
         {
           "type": "SYMBOL",
           "name": "integer"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "decimal"
         },
         {
           "type": "SYMBOL",
@@ -4491,7 +4465,7 @@
         ]
       }
     },
-    "float": {
+    "decimal": {
       "type": "TOKEN",
       "content": {
         "type": "SEQ",
@@ -4519,6 +4493,56 @@
                 "type": "BLANK"
               }
             ]
+          }
+        ]
+      }
+    },
+    "float": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[0-9](_?[0-9])*"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "[0-9](_?[0-9])*"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "."
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "[0-9](_?[0-9])*"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "PATTERN",
+                        "value": "e-?[0-9]+"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": "f64"
           }
         ]
       }

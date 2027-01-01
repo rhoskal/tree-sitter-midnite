@@ -2,7 +2,7 @@
 Bases, separators and the smallest signed integer
 =========================
 
-numbers = [0, 010, 1_234_567, 0b10_01, 0o1_7, 0xCA_fe, -0x8000_0000_0000_0000]
+numbers = [0, 010, 1_234_567, 0b10_01, 0o1_7, 0xCA_fe, 0x1Ff64, -0x8000_0000_0000_0000]
 
 ---
 
@@ -10,6 +10,7 @@ numbers = [0, 010, 1_234_567, 0b10_01, 0o1_7, 0xCA_fe, -0x8000_0000_0000_0000]
   (value_declaration
     name: (identifier)
     body: (list_expression
+      (integer)
       (integer)
       (integer)
       (integer)
@@ -20,15 +21,24 @@ numbers = [0, 010, 1_234_567, 0b10_01, 0o1_7, 0xCA_fe, -0x8000_0000_0000_0000]
         operand: (integer)))))
 
 =========================
-Fractions, exponents and numeric field access
+Decimals and explicit floats
 =========================
 
-numbers = [3.14, 1_000.0_5, 1.0e3, 1.25e-12, -1.5, -.0.0]
-field = 1.value
+decimals = [3.14, 1_000.0_5, 1.0e3, 1.25e-12, -1.5]
+floats = [2f64, 1_000.0_5f64, 1.0e3f64, 1.25e-12f64, -0.0f64]
 
 ---
 
 (source_file
+  (value_declaration
+    name: (identifier)
+    body: (list_expression
+      (decimal)
+      (decimal)
+      (decimal)
+      (decimal)
+      (unary_expression
+        operand: (decimal))))
   (value_declaration
     name: (identifier)
     body: (list_expression
@@ -37,14 +47,29 @@ field = 1.value
       (float)
       (float)
       (unary_expression
-        operand: (float))
-      (unary_expression
-        operand: (float))))
+        operand: (float)))))
+
+=========================
+A dot before a name starts field access, not a fraction
+=========================
+
+fields = [1.f64, 1.0.value, 1.0e3f64.value]
+
+---
+
+(source_file
   (value_declaration
     name: (identifier)
-    body: (field_expression
-      value: (integer)
-      field: (identifier))))
+    body: (list_expression
+      (field_expression
+        value: (integer)
+        field: (identifier))
+      (field_expression
+        value: (decimal)
+        field: (identifier))
+      (field_expression
+        value: (float)
+        field: (identifier)))))
 
 =========================
 Characters are Unicode scalars or single escapes

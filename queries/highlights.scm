@@ -38,13 +38,13 @@
 (module_identifier) @module
 [(type_identifier) (constraint_identifier) (effect_identifier)] @type
 ((named_type !module name: (type_identifier) @type.builtin)
-  (#any-of? @type.builtin "Bool" "Char" "Float" "Int" "List" "String"))
+  (#any-of? @type.builtin "Bool" "Char" "Dec" "Float" "Int" "List" "String"))
 [(type_variable) (effect_variable)] @variable.parameter
 (constructor_identifier) @constructor
 ((constructor_identifier) @constant.builtin
   (#any-of? @constant.builtin "True" "False"))
 
-[(integer) (float)] @number
+[(integer) (decimal) (float)] @number
 [(character) (string) (multiline_string)] @string
 (escape_sequence) @string.escape
 

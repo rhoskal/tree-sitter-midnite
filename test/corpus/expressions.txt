@@ -4,7 +4,7 @@ Logical precedence and comparisons
 
 result = x or y and not a == b or c
 both = (a < b) == (b <= c)
-other = x /= y and y > z and z >= 0
+other = x/2/=y and y > z and z >= 0
 
 ---
 
@@ -37,7 +37,9 @@ other = x /= y and y > z and z >= 0
     body: (logical_expression
       left: (logical_expression
         left: (comparison_expression
-          left: (identifier)
+          left: (binary_expression
+            left: (identifier)
+            right: (integer))
           right: (identifier))
         right: (comparison_expression
           left: (identifier)
@@ -51,7 +53,7 @@ Arithmetic associates left and powers associate right above negation
 =========================
 
 main = a - b + c * d div e mod f - -x ^ y ^ z
-floats = a +. b *. c -. d /. e ^. -.f
+fraction = 1.0 + a * b / c * d - e / f ^ -n
 
 ---
 
@@ -80,9 +82,13 @@ floats = a +. b *. c -. d /. e ^. -.f
     name: (identifier)
     body: (binary_expression
       left: (binary_expression
-        left: (identifier)
+        left: (decimal)
         right: (binary_expression
-          left: (identifier)
+          left: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (identifier))
+            right: (identifier))
           right: (identifier)))
       right: (binary_expression
         left: (identifier)
@@ -96,7 +102,7 @@ Prefix negation in exponents and postfix chains
 =========================
 
 result = -foo(2).base ^ -x ^ 3 * --n
-other = -.x ^. 2.0 +. -1.5
+other = -2f64 ^ 2 + -1.5f64
 
 ---
 
@@ -124,8 +130,8 @@ other = -.x ^. 2.0 +. -1.5
     body: (binary_expression
       left: (unary_expression
         operand: (binary_expression
-          left: (identifier)
-          right: (float)))
+          left: (float)
+          right: (integer)))
       right: (unary_expression
         operand: (float)))))
 
@@ -526,7 +532,7 @@ unchecked = Point(..p, 1.0)
                 field: (identifier))
               change: (field_argument
                 name: (identifier)
-                value: (float))))
+                value: (decimal))))
           change: (identifier))
         field: (identifier))
       field: (identifier)))
@@ -545,4 +551,4 @@ unchecked = Point(..p, 1.0)
     body: (update_expression
       constructor: (constructor_identifier)
       source: (identifier)
-      change: (float))))
+      change: (decimal))))

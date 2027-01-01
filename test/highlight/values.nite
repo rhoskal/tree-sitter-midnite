@@ -51,6 +51,18 @@ numbers = [0b10, 0o77, 1_000.5e-3]
 #                ^^^^ number
 #                      ^^^^^^^^^^ number
 
+rate : Dec = 1.0 / 12
+#      ^^^ type.builtin
+#            ^^^ number
+#                ^ operator
+#                  ^^ number
+scale : Float = -2f64 / 1.25e-3f64
+#       ^^^^^ type.builtin
+#               ^ operator
+#                ^^^^ number
+#                     ^ operator
+#                       ^^^^^^^^^^ number
+
 help = """
        ## text, not docs
        """ # after
