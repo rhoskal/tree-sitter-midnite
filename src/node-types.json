@@ -62,6 +62,10 @@
         "named": true
       },
       {
+        "type": "decimal",
+        "named": true
+      },
+      {
         "type": "field_expression",
         "named": true
       },
@@ -263,6 +267,10 @@
             "named": true
           },
           {
+            "type": "decimal",
+            "named": true
+          },
+          {
             "type": "field_expression",
             "named": true
           },
@@ -345,10 +353,6 @@
             "named": false
           },
           {
-            "type": "*.",
-            "named": false
-          },
-          {
             "type": "+",
             "named": false
           },
@@ -357,19 +361,11 @@
             "named": false
           },
           {
-            "type": "+.",
-            "named": false
-          },
-          {
             "type": "-",
             "named": false
           },
           {
-            "type": "-.",
-            "named": false
-          },
-          {
-            "type": "/.",
+            "type": "/",
             "named": false
           },
           {
@@ -382,10 +378,6 @@
           },
           {
             "type": "^",
-            "named": false
-          },
-          {
-            "type": "^.",
             "named": false
           },
           {
@@ -416,6 +408,10 @@
           },
           {
             "type": "constructor_identifier",
+            "named": true
+          },
+          {
+            "type": "decimal",
             "named": true
           },
           {
@@ -525,6 +521,10 @@
             "named": true
           },
           {
+            "type": "decimal",
+            "named": true
+          },
+          {
             "type": "field_expression",
             "named": true
           },
@@ -621,6 +621,10 @@
           },
           {
             "type": "constructor_identifier",
+            "named": true
+          },
+          {
+            "type": "decimal",
             "named": true
           },
           {
@@ -749,6 +753,10 @@
           },
           {
             "type": "constructor_identifier",
+            "named": true
+          },
+          {
+            "type": "decimal",
             "named": true
           },
           {
@@ -1260,6 +1268,10 @@
             "named": true
           },
           {
+            "type": "decimal",
+            "named": true
+          },
+          {
             "type": "field_expression",
             "named": true
           },
@@ -1740,7 +1752,7 @@
       },
       "provider": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -2337,6 +2349,10 @@
             "named": true
           },
           {
+            "type": "decimal",
+            "named": true
+          },
+          {
             "type": "field_expression",
             "named": true
           },
@@ -2675,6 +2691,10 @@
             "named": true
           },
           {
+            "type": "decimal",
+            "named": true
+          },
+          {
             "type": "field_expression",
             "named": true
           },
@@ -2758,10 +2778,6 @@
         "types": [
           {
             "type": "-",
-            "named": false
-          },
-          {
-            "type": "-.",
             "named": false
           },
           {
@@ -2919,10 +2935,6 @@
     "named": false
   },
   {
-    "type": "*.",
-    "named": false
-  },
-  {
     "type": "+",
     "named": false
   },
@@ -2931,19 +2943,11 @@
     "named": false
   },
   {
-    "type": "+.",
-    "named": false
-  },
-  {
     "type": ",",
     "named": false
   },
   {
     "type": "-",
-    "named": false
-  },
-  {
-    "type": "-.",
     "named": false
   },
   {
@@ -2959,7 +2963,7 @@
     "named": false
   },
   {
-    "type": "/.",
+    "type": "/",
     "named": false
   },
   {
@@ -3023,10 +3027,6 @@
     "named": false
   },
   {
-    "type": "^.",
-    "named": false
-  },
-  {
     "type": "and",
     "named": false
   },
@@ -3049,6 +3049,10 @@
   },
   {
     "type": "constructor_identifier",
+    "named": true
+  },
+  {
+    "type": "decimal",
     "named": true
   },
   {

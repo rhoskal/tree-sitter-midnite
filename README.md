@@ -83,10 +83,14 @@ fallible binding, module paths from field access, and generic brackets from
 comparisons. It is an editor parser, not a validator: documentation attachment,
 literal ranges, multiline string margins and semantic checks belong to Midnite.
 
+Number nodes follow the spelling, not the inferred type. `1` is an `integer`
+even in `rate : Dec = 1`, `1.0` is a `decimal`, and `1f64` and `1.0f64` are
+`float` nodes. All three use `@number`.
+
 With a sibling `../midnite` checkout, run:
 
 ```sh
-just real              # parse and tag stdlib, Library, Support, timer and CLI apps
+just real              # parse and tag stdlib, test suites and CLI apps
 just compare           # all stdlib/test sources accepted by midnite fmt --stdin
 ```
 

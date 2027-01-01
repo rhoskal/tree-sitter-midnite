@@ -80,7 +80,8 @@ real root="../midnite":
     files=$(mktemp)
     trap 'rm -f "$files"' EXIT
     status=0
-    for dir in stdlib test/Library test/Support test/testing.t test/cli.t/index test/cli.t/invocation test/cli.t/tasks; do
+    for dir in stdlib test/Language test/Library test/Support test/decimals.t test/powers.t \
+               test/testing.t test/docs.t/index test/cli.t/invocation test/cli.t/tasks; do
         echo "$dir"
         find "$1/$dir" -type f -name '*.nite' > "$files"
         if [ ! -s "$files" ]; then

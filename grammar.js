@@ -21,6 +21,7 @@ const upper = /[A-Z][a-zA-Z0-9_]*/;
 const lower = /[a-z][a-zA-Z0-9_]*/;
 const privateName = /_[a-zA-Z0-9_]+/;
 const digits = /[0-9](_?[0-9])*/;
+const decimal = seq(digits, ".", digits, optional(/e-?[0-9]+/));
 const dot = token.immediate(".");
 
 export default grammar({
@@ -215,16 +216,24 @@ export default grammar({
         field("return_type", $.type_expression),
       ),
 
-    implementation_declaration: ($) =>
-      seq(
-        "implement",
-        field("constraint", $.constraint_name),
+    // Only the unqualified Eq constraint can omit its implementing function.
+    implementation_declaration: ($) => {
+      const target = seq(
         "for",
         field("target", $.type_expression),
         optional(field("where", $.where_clause)),
-        "=",
-        field("provider", $._value_name),
-      ),
+      );
+      const provider = seq("=", field("provider", $._value_name));
+      const equality = alias($._equality, $.constraint_name);
+      const other = alias($._other_constraint, $.constraint_name);
+      return seq(
+        "implement",
+        choice(
+          seq(field("constraint", equality), target, optional(provider)),
+          seq(field("constraint", other), target, provider),
+        ),
+      );
+    },
 
     foreign_effect_declaration: ($) =>
       seq("foreign", "effect", field("name", alias($._upper, $.effect_identifier))),
@@ -262,7 +271,14 @@ export default grammar({
     uses_clause: ($) => seq("uses", commaSep1($._requirement)),
     _requirement: ($) => choice($.effect_name, alias($._word, $.effect_variable)),
     effect_name: ($) => upperName($, $.effect_identifier),
-    constraint_name: ($) => upperName($, $.constraint_identifier),
+
+    constraint_name: ($) => choice($._equality, $._other_constraint),
+    _equality: ($) => field("name", alias("Eq", $.constraint_identifier)),
+    _other_constraint: ($) =>
+      choice(
+        field("name", alias($._upper, $.constraint_identifier)),
+        qualified($, alias($._next_upper, $.constraint_identifier), choice($._upper, "Eq")),
+      ),
 
     where_clause: ($) => seq("where", commaSep1(choice($.type_constraint, $.effect_bound))),
 
@@ -315,18 +331,15 @@ export default grammar({
       choice(
         binary($._operand, choice("::", "++"), PREC.list, prec.right),
         binary($._operand, "<>", PREC.concat, prec.right),
-        binary($._operand, choice("+", "-", "+.", "-."), PREC.add),
-        binary($._operand, choice("*", "div", "mod", "*.", "/."), PREC.multiply),
-        binary($._operand, choice("^", "^."), PREC.power, prec.right),
+        binary($._operand, choice("+", "-"), PREC.add),
+        binary($._operand, choice("*", "/", "div", "mod"), PREC.multiply),
+        binary($._operand, "^", PREC.power, prec.right),
       ),
 
     unary_expression: ($) =>
       choice(
         prec.right(PREC.not, seq(field("operator", "not"), field("operand", $._comparison))),
-        prec.right(
-          PREC.negate,
-          seq(field("operator", choice("-", "-.")), field("operand", $._operand)),
-        ),
+        prec.right(PREC.negate, seq(field("operator", "-"), field("operand", $._operand))),
       ),
 
     _primary: ($) =>
@@ -334,6 +347,7 @@ export default grammar({
         $._value_name,
         $.qualified_identifier,
         $.integer,
+        $.decimal,
         $.float,
         $.string,
         $.multiline_string,
@@ -526,7 +540,8 @@ export default grammar({
       token(
         choice(digits, /0b[01](_?[01])*/, /0o[0-7](_?[0-7])*/, /0x[0-9a-fA-F](_?[0-9a-fA-F])*/),
       ),
-    float: (_) => token(seq(digits, ".", digits, optional(/e-?[0-9]+/))),
+    decimal: (_) => token(decimal),
+    float: (_) => token(seq(choice(digits, decimal), "f64")),
 
     string: ($) =>
       seq('"', stringBody(/[^"\\$#{\x00-\x1f\x7f]/, $.escape_sequence), token.immediate('"')),
@@ -610,10 +625,11 @@ function binary(operand, operator, precedence, associate = prec.left) {
 /**
  * @param {GrammarSymbols<string>} $
  * @param {Rule} name
+ * @param {Rule} [first]
  */
-function qualified($, name) {
+function qualified($, name, first = $._upper) {
   return seq(
-    field("module", alias($._upper, $.module_identifier)),
+    field("module", alias(first, $.module_identifier)),
     dot,
     repeat(seq(field("module", alias($._next_upper, $.module_identifier)), dot)),
     field("name", name),

@@ -59,6 +59,49 @@ implement Data.Text.Show for Box<a> where a : Data.Text.Show, a : Comparable = s
     provider: (identifier)))
 
 =========================
+Equality can be structural or have an explicit provider
+=========================
+
+implement Eq for Numeral
+implement Eq for Box<a> where a : Eq
+implement Eq for Key = same?
+implement Eq.Hash for Key = hash
+
+---
+
+(source_file
+  (implementation_declaration
+    constraint: (constraint_name
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier)))
+  (implementation_declaration
+    constraint: (constraint_name
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier)
+      arguments: (type_arguments
+        (type_variable)))
+    where: (where_clause
+      (type_constraint
+        variable: (type_variable)
+        constraint: (constraint_name
+          name: (constraint_identifier)))))
+  (implementation_declaration
+    constraint: (constraint_name
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier))
+    provider: (predicate_identifier))
+  (implementation_declaration
+    constraint: (constraint_name
+      module: (module_identifier)
+      name: (constraint_identifier))
+    target: (named_type
+      name: (type_identifier))
+    provider: (identifier)))
+
+=========================
 An effect with several operations and documentation
 =========================
 

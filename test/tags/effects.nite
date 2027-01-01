@@ -14,6 +14,10 @@ constraint Display<a> =
 #                            ^^^^^^ reference.type
 end
 
+implement Eq for Numeral
+#         ^^ reference.implementation
+#                ^^^^^^^ reference.type
+
 implement Text.Display for Int = render
 #              ^^^^^^^ reference.implementation
 #                          ^^^ reference.type
