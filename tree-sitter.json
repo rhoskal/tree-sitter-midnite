@@ -8,6 +8,14 @@
       "file-types": ["nite"],
       "highlights": "queries/highlights.scm",
       "tags": "queries/tags.scm"
+    },
+    {
+      "name": "midnite_doc",
+      "title": "Midnite Doc",
+      "scope": "source.midnite.doc",
+      "path": "doc",
+      "file-types": ["nitedoc"],
+      "highlights": "queries/highlights.scm"
     }
   ],
   "metadata": {

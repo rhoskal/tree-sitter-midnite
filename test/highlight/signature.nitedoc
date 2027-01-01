@@ -1,0 +1,6 @@
+fun round(n : Dec, ~places : Int, ~mode : Rounding) : Dec
+#   ^^^^^ function
+#             ^^^ type.builtin
+#                   ^^^^^^ variable.parameter
+#                                  ^^^^ variable.parameter
+#                                                     ^^^ type.builtin

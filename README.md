@@ -8,6 +8,19 @@ under `src/`, not Node, the Midnite compiler, or an external scanner.
 queries are reusable independently of any editor. [Folding](queries/folds.scm)
 uses Neovim's `@fold` capture.
 
+## Documentation snippets
+
+Use `tree_sitter_midnite_doc` (`doc/src/`, scope `source.midnite.doc`) for
+Markdown fences labelled `midnite doc` by `midnite lsp`. A fence contains a
+signature without a body, like `fun abs(n : Dec) : Dec`, the inferred type of
+a numeric literal, or a block of examples. Each example starts on a new line;
+an indented line continues it.
+
+[The snippet grammar](doc/grammar.js) inherits Midnite's expressions and
+uses the same highlight query. Keep using `tree_sitter_midnite` for `.nite`
+files and `midnite` fences: line breaks there never separate expressions.
+The `.nitedoc` suffix selects the snippet parser for test fixtures only.
+
 ## Develop
 
 Run `nix develop` for the pinned CLI, Node, pnpm, C toolchain, Neovim and `just`.
@@ -18,18 +31,21 @@ instead. Install the development dependencies once so your editor can resolve
 ```sh
 pnpm install --frozen-lockfile
 just fmt               # format JavaScript with oxfmt
-just generate          # after editing grammar.js
+just generate          # regenerate both parsers
 just build             # regenerate and compile a native parser
 just check             # formatting, types, generated files, corpus and all queries
 just test-folds        # only the headless Neovim fold tests
 just fuzz              # incremental edits and undo
+just fuzz-doc          # the same for documentation snippets
 just parse --cst test/highlight/values.nite
+just parse -p doc test/highlight/examples.nitedoc
 just highlight test/highlight/names.nite
 just tags test/tags/names.nite
 ```
 
-Edit [grammar.js](grammar.js), not `src/`. Commit the regenerated `src/` with
-syntax changes so consumers such as `zed-midnite` can build from a Git revision.
+Edit [grammar.js](grammar.js) or [doc/grammar.js](doc/grammar.js). Commit
+changes to the generated `src/` and `doc/src/` so consumers such as
+`zed-midnite` can build from a Git revision.
 Keep `tree-sitter-cli` at the same version as the Nix CLI so the DSL types match.
 
 Group valid cases by syntax in `test/corpus/`, e.g. `types.txt`, `names.txt` or

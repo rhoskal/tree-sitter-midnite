@@ -24,6 +24,23 @@ const digits = /[0-9](_?[0-9])*/;
 const decimal = seq(digits, ".", digits, optional(/e-?[0-9]+/));
 const dot = token.immediate(".");
 
+export const contextualNames = ["effect", "constraint", "implement", "foreign"];
+
+// A public function signature has the same shape as a foreign function
+// without `foreign` (unlike an operation, it may have `uses` and `where`).
+/** @param {GrammarSymbols<string>} $ */
+export function signature($) {
+  return [
+    "fun",
+    field("name", $._value_name),
+    field("parameters", alias($._typed_parameters, $.parameters)),
+    optional(field("uses", $.uses_clause)),
+    ":",
+    field("return_type", $.type_expression),
+    optional(field("where", $.where_clause)),
+  ];
+}
+
 export default grammar({
   name: "midnite",
 
@@ -111,13 +128,7 @@ export default grammar({
       seq(
         field(
           "name",
-          choice(
-            $._identifier,
-            alias("effect", $.identifier),
-            alias("constraint", $.identifier),
-            alias("implement", $.identifier),
-            alias("foreign", $.identifier),
-          ),
+          choice($._identifier, ...contextualNames.map((name) => alias(name, $.identifier))),
         ),
         optional($._annotation),
         "=",
@@ -238,17 +249,7 @@ export default grammar({
     foreign_effect_declaration: ($) =>
       seq("foreign", "effect", field("name", alias($._upper, $.effect_identifier))),
 
-    foreign_function_declaration: ($) =>
-      seq(
-        "foreign",
-        "fun",
-        field("name", $._value_name),
-        field("parameters", alias($._typed_parameters, $.parameters)),
-        optional(field("uses", $.uses_clause)),
-        ":",
-        field("return_type", $.type_expression),
-        optional(field("where", $.where_clause)),
-      ),
+    foreign_function_declaration: ($) => seq("foreign", ...signature($)),
 
     // In type positions only '>' is expected, so List<List<a>>=x needs
     // neither a special >= token nor an external scanner to split one.
