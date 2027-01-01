@@ -189,6 +189,24 @@ constraint Show<a> = fun show(x : a) uses Log : String end
 ---
 
 =========================
+Ordering still requires a provider
+:error
+=========================
+
+implement Comparable for Key
+
+---
+
+=========================
+A qualified Eq requires a provider
+:error
+=========================
+
+implement Data.Eq for Key
+
+---
+
+=========================
 Handlers take names, not patterns
 :error
 =========================
